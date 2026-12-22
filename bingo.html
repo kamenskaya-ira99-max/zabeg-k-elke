@@ -3,987 +3,1117 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102a32">
+  <meta name="theme-color" content="#092f40">
   <title>Учительское бинго</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #102a32;
-      --panel: #173841;
-      --ink: #f6fcff;
-      --muted: #c1dce3;
-      --border: #557d87;
-      --gold: #ffe299;
-      --mint: #9af3cd;
-      --radius: 22px;
+      --deep: #092f40;
+      --teal: #11586a;
+      --cream: #fff5d8;
+      --gold: #ffd675;
+      --red: #962e40;
+      --ice: #caedf3;
+      --line: #83cad260;
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body {
       margin: 0;
+      color: var(--cream);
+      background: radial-gradient(ellipse at 50% 5%, #196374, #092f40 57%, #061e30);
       min-height: 100vh;
-      color: var(--ink);
-      background:
-        radial-gradient(ellipse at 16% 10%, #29555d, transparent 55%),
-        radial-gradient(ellipse at 86% 68%, #263457, transparent 60%),
-        var(--bg);
     }
+    h1, h2, p { margin: 0; }
     button, input { font: inherit; }
     button {
-      min-height: 46px;
-      padding: .65rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: #244a56;
-      color: var(--ink);
-      font-weight: 750;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-    button:hover:not(:disabled):not([aria-disabled="true"]) { filter: brightness(1.12); }
-    button:disabled { opacity: .55; cursor: default; }
-    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    .primary { background: var(--gold); color: #29210e; border-color: transparent; }
-    .large { min-height: 57px; padding-inline: 1.35rem; font-size: 1.1rem; }
-    .shell { width: min(100% - 1.5rem, 1120px); margin: auto; padding-bottom: 2rem; }
-    .lights {
-      display: flex;
-      justify-content: space-around;
-      gap: .4rem;
-      padding: .6rem .75rem 1rem;
-      border-top: 2px solid #709997;
-    }
-    .lights i {
-      display: block;
-      width: 10px;
-      height: 14px;
-      border-radius: 50%;
+      min-height: 44px;
+      padding: .65rem 1.1rem;
+      border: 1px solid transparent;
+      border-radius: .8rem;
+      color: #17313b;
       background: var(--gold);
-      box-shadow: 0 0 14px currentColor;
-      color: var(--gold);
+      font-weight: 800;
+      cursor: pointer;
     }
-    .lights i:nth-child(3n + 1) { background: var(--mint); color: var(--mint); }
-    .lights i:nth-child(3n + 2) { background: #ffa9ad; color: #ffa9ad; }
-    .splash {
+    button:disabled { opacity: .52; cursor: default; }
+    button:not(:disabled):hover { filter: brightness(1.12); }
+    :focus-visible { outline: 3px solid #ffe798; outline-offset: 4px; }
+    .secondary {
+      color: var(--cream);
+      background: #16485b;
+      border-color: var(--line);
+    }
+
+    .cover {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 100vh;
+      min-height: 100svh;
       display: grid;
-      align-content: center;
-      justify-items: center;
+      place-items: center;
+      padding: 4rem 1rem;
+    }
+    .cover-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .cover-title {
       text-align: center;
-      min-height: 79vh;
-      padding: 1.5rem 1rem;
+      max-width: 57rem;
+      padding: clamp(1rem, 5vw, 3rem);
+      border: 1px solid #d0eef47a;
+      border-radius: 1.5rem;
+      background: #062939ec;
+      box-shadow: 0 1.5rem 5rem #001521a0, inset 0 0 0 .35rem #d0eef416;
     }
-    .tree {
-      font-size: clamp(3.75rem, 12vw, 7.25rem);
-      line-height: 1.05;
-      filter: drop-shadow(0 12px 16px #071b2777);
+    .kicker {
+      color: var(--gold);
+      font-size: .85rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
     }
-    h1 { margin: .55rem 0; font-size: clamp(2.65rem, 8vw, 6rem); line-height: 1; }
-    h2, h3, p { margin: 0 0 .75rem; }
-    .eyebrow { color: var(--mint); font-weight: 800; letter-spacing: .06em; }
-    .muted, label small { color: var(--muted); }
-    .splash .primary { min-width: min(100%, 230px); margin-top: 1rem; }
+    .cover h1 {
+      margin: .35em 0;
+      font-family: Georgia, serif;
+      font-size: clamp(2.65rem, 8vw, 7rem);
+      line-height: .98;
+      text-wrap: balance;
+    }
+    .play {
+      background: var(--gold);
+      font-size: clamp(1.25rem, 3vw, 1.8rem);
+      padding: .75em 1.8em;
+      box-shadow: 0 .35rem 0 #a96825;
+    }
+
+    .app {
+      width: min(100% - 1.5rem, 78rem);
+      margin: 0 auto;
+      padding: 1rem 0 2rem;
+    }
+    .mast, .toolbar {
+      display: flex;
+      gap: .65rem 1rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mast {
+      color: var(--ice);
+      border-bottom: 1px solid var(--line);
+      padding: 0 0 .8rem;
+      margin-bottom: 1rem;
+    }
+    .mast-end { display: flex; gap: .65rem; align-items: center; flex-wrap: wrap; }
+    .connection { font-size: .9rem; }
+    .message {
+      margin: 0 0 1rem;
+      border: 1px solid #ffa9a4;
+      border-radius: .75rem;
+      background: #642b39;
+      padding: .75rem 1rem;
+      overflow-wrap: anywhere;
+    }
+    .working {
+      color: var(--ice);
+      margin: 0 0 .75rem;
+    }
+    .lobby { max-width: 52rem; margin: 1rem auto; }
+    .lobby > p { margin-top: .5rem; color: var(--ice); }
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
     .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: clamp(1rem, 3vw, 1.6rem);
-      box-shadow: 0 12px 30px #071b273a;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: #103d4e;
     }
-    .narrow { width: min(100%, 36rem); margin: 1rem auto; }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
-    .space { justify-content: space-between; }
-    label { display: grid; gap: .35rem; margin: .85rem 0; font-weight: 700; }
+    .panel h2 { margin-bottom: .55rem; }
+    .panel p { color: var(--ice); margin-bottom: .65rem; }
+    form { display: grid; gap: .55rem; margin-top: .9rem; }
+    label { font-weight: 700; }
     input {
       width: 100%;
-      min-height: 47px;
+      min-height: 44px;
+      border: 1px solid #9acdd5;
+      border-radius: .65rem;
       padding: .6rem .75rem;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      color: var(--ink);
-      background: #0d2931;
+      background: #082d3d;
+      color: var(--cream);
     }
-    #joinCode, .room-code { font-family: ui-monospace, monospace; letter-spacing: .04em; }
-    .room-code { color: var(--gold); font-weight: 800; overflow-wrap: anywhere; }
-    .status { margin: .5rem 0; color: var(--muted); font-size: .9rem; }
-    .error {
-      margin: .65rem 0;
-      border: 1px solid #ffa9ad;
-      border-radius: 12px;
-      padding: .65rem .8rem;
-      background: #542d38;
-      color: #fff2f3;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    .top { margin-bottom: .75rem; }
-    .top p { margin: 0; }
-    .host-stage {
+    .room-input { text-transform: uppercase; letter-spacing: .12em; }
+    .room-code { letter-spacing: .12em; color: var(--gold); font-size: 1.12em; }
+    .toolbar { margin-bottom: .8rem; }
+    .toolbar p { color: var(--ice); margin-top: .3rem; }
+    .stage {
+      min-height: clamp(22rem, 67vh, 53rem);
+      padding: clamp(1rem, 5vw, 4rem);
       display: grid;
       place-content: center;
+      justify-items: center;
+      gap: clamp(.6rem, 2vh, 1.5rem);
       text-align: center;
-      min-height: min(54vh, 650px);
-      margin: .75rem 0;
-      padding: clamp(1rem, 4vw, 3rem);
-      background: radial-gradient(ellipse at top, #215650, #122f37 70%);
-      border: 1px solid #739e96;
-      border-radius: var(--radius);
+      border: .4rem double #b9e5df78;
+      border-radius: 1.35rem;
+      background: radial-gradient(ellipse at 50% 40%, #155b5c, #0a333d 83%);
+      box-shadow: inset 0 0 3rem #072a33, 0 1rem 2.4rem #001b29a0;
     }
-    .host-prompt {
-      max-width: 23ch;
-      margin: .55rem auto;
-      font-size: clamp(1.75rem, 5vw, 4.8rem);
-      line-height: 1.08;
-      overflow-wrap: anywhere;
+    .card-number {
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: clamp(3.25rem, 11vw, 9rem);
+      font-weight: 800;
+      line-height: 1;
     }
-    .host-controls { justify-content: center; margin: 1rem 0; }
-    .host-controls button { flex: 0 1 27rem; }
-    .summary { margin-top: 1rem; }
-    .summary ol { padding-left: 1.65rem; }
-    .summary li { margin: .35rem 0; }
-    .board-wrap {
-      overflow-x: auto;
-      padding: .35rem .3rem .8rem;
-      scroll-padding: .35rem;
+    .prompt {
+      max-width: 29ch;
+      font-size: clamp(1.6rem, 4.4vw, 4.5rem);
+      line-height: 1.12;
+      text-wrap: pretty;
+    }
+    .host-actions { justify-content: center; margin: 1rem 0; }
+    .host-actions button { min-width: min(17rem, 100%); }
+    .host-lower {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
+      gap: .8rem;
+    }
+    details > summary { font-weight: 800; cursor: pointer; }
+    details ol, details ul { padding-left: 1.5rem; margin: .65rem 0 0; }
+    details li { margin: .35rem 0; overflow-wrap: anywhere; }
+
+    .player {
+      --board-size: min(100%, 34rem);
+      text-align: center;
+    }
+    .player-round { font-size: clamp(1.15rem, 4vw, 1.65rem); }
+    .player-status {
+      max-width: 40rem;
+      margin: .35rem auto .8rem;
+      min-height: 1.5em;
+      color: var(--ice);
     }
     .board {
+      width: var(--board-size);
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: clamp(.4rem, 1vw, .7rem);
-      min-width: 660px;
+      gap: clamp(.3rem, 1.35vw, .65rem);
+      margin: 0 auto .95rem;
     }
-    .cell {
-      display: grid;
-      min-height: 114px;
+    .tile, .free {
+      aspect-ratio: 1;
+      min-width: 0;
+      min-height: 0;
       padding: 0;
-      text-align: left;
-      background: #173843;
-      border: 2px solid #557d87;
-      perspective: 650px;
-      cursor: default;
-    }
-    .cell[aria-disabled="false"] { cursor: pointer; }
-    .cell .face {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: .4rem;
-      padding: .57rem;
-      font-size: .9rem;
-      font-weight: 650;
-      line-height: 1.23;
-      transform-origin: center;
-      overflow-wrap: anywhere;
-    }
-    .cell small { color: #d4e8eb; font-weight: 750; }
-    .cell.drawn { border-color: #8cb7c1; }
-    .cell.marked { background: #195748; border-color: var(--mint); }
-    .cell.marked small { color: #d4ffe9; }
-    .cell.recent {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px #ffe29999, 0 0 17px #ffe29980;
-    }
-    .cell.recent:not(.marked) { background: #614917; }
-    .cell.pulse { animation: pulse 1.15s ease-in-out infinite alternate; }
-    .cell.free { border-color: #a1cbee; background: #294b66; }
-    @keyframes pulse {
-      to { box-shadow: 0 0 0 3px #fff1b8, 0 0 24px #ffe299c0; }
-    }
-    .banner {
-      position: fixed;
-      inset: .65rem 0 auto;
-      width: min(100% - 1.25rem, 41rem);
-      margin: 0 auto;
-      z-index: 5;
-      padding: .75rem 1rem;
-      border-radius: 17px;
-      border: 2px solid #fff4bd;
-      text-align: center;
-      background: #ffe299;
-      color: #30220a;
-      font-size: clamp(1.1rem, 4vw, 1.6rem);
+      border-radius: clamp(.42rem, 2vw, .85rem);
+      font-size: clamp(1.1rem, 5vw, 2rem);
       font-weight: 900;
-      box-shadow: 0 10px 28px #0008;
-      overflow-wrap: anywhere;
-      pointer-events: none;
-      animation: arrive .45s cubic-bezier(.2,.8,.3,1.25) both;
+      display: grid;
+      place-items: center;
     }
-    #game.with-banner { padding-top: 5.5rem; }
-    @keyframes arrive {
-      from { opacity: 0; transform: translateY(-15px) scale(.94); }
-      to { opacity: 1; transform: none; }
+    .tile {
+      position: relative;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      perspective: 24rem;
     }
-    .confetti { position: fixed; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
-    .confetti i {
+    .tile:disabled { opacity: 1; }
+    .tile-inner {
       position: absolute;
-      top: -18px;
-      left: var(--x);
-      width: 8px;
-      height: 13px;
-      border-radius: 2px;
-      background: var(--c);
-      animation: fall var(--t) var(--d) ease-in both;
+      inset: 0;
+      border-radius: inherit;
+      transform-style: preserve-3d;
+      transition: transform .38s cubic-bezier(.2, .7, .3, 1.1);
+      pointer-events: none;
     }
-    @keyframes fall {
-      to { transform: translate3d(var(--drift), 105vh, 0) rotate(670deg); opacity: .2; }
+    .tile.marked .tile-inner { transform: rotateY(180deg); }
+    .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: .12em;
+      border-radius: inherit;
+      border: 2px solid #8fd1d9a0;
+      background: #17637a;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
-    .mobile-note { display: none; }
-    @media (max-width: 730px) { .mobile-note { display: block; } }
+    .tile:not(.drawn) .front { background: #12384c; color: #d2e5eb; }
+    .back {
+      transform: rotateY(180deg);
+      background: #12604e;
+      border-color: #98efbd;
+      color: #fff9da;
+    }
+    .back small { font-size: .55em; color: #c7ffb8; }
+    .free {
+      color: var(--gold);
+      background: #6b3142;
+      border: 2px solid #ffda797a;
+    }
+    .tile.current { z-index: 1; }
+    .tile.current::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      border: 3px solid #fff5a0;
+      box-shadow: 0 0 0 2px #ff9836, 0 0 1rem .25rem #ffb22f;
+      pointer-events: none;
+      animation: beacon .85s ease-in-out infinite alternate;
+    }
+    .tile.current:not(.marked) .front { color: #341c14; background: #ffd875; }
+    @keyframes beacon {
+      from { box-shadow: 0 0 0 2px #ff9836, 0 0 .65rem #ffe080; }
+      to { box-shadow: 0 0 0 4px #ffae49, 0 0 1.15rem .32rem #ffd63b; }
+    }
+    .bingo { min-width: 10rem; font-size: 1.22rem; }
+    .player-winner {
+      position: relative;
+      z-index: 4;
+      width: var(--board-size);
+      margin: .65rem auto;
+      padding: .7rem 1rem;
+      border: 2px solid var(--gold);
+      border-radius: .9rem;
+      background: var(--red);
+      color: white;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .confetti {
+      position: fixed;
+      z-index: 3;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .host-win {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: #03192845;
+      pointer-events: none;
+    }
+    .medal {
+      pointer-events: auto;
+      display: grid;
+      justify-items: center;
+      gap: .75rem;
+      width: min(100%, 55rem);
+      max-height: 100%;
+      overflow: auto;
+      padding: clamp(1.2rem, 5vw, 3.2rem);
+      border: .32rem double var(--gold);
+      border-radius: 1.5rem;
+      background: #7d283e;
+      color: #fff8e9;
+      text-align: center;
+      box-shadow: 0 0 4rem #ffbe4a62, 0 1.4rem 4rem #001520c7;
+    }
+    .medal-title { font-size: clamp(1.15rem, 3.5vw, 2.25rem); }
+    .medal-name {
+      max-width: 100%;
+      font-family: Georgia, serif;
+      font-size: clamp(2.3rem, 8vw, 6.2rem);
+      line-height: 1.03;
+      overflow-wrap: anywhere;
+    }
+    .medal-actions { display: flex; gap: .65rem; flex-wrap: wrap; justify-content: center; }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .tile-inner { transition: none; }
+      .tile.current::after { animation: none; }
     }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <div class="lights" aria-hidden="true">
-      <i></i><i></i><i></i><i></i><i></i><i></i>
-      <i></i><i></i><i></i><i></i><i></i><i></i>
+  <main id="cover" class="cover">
+    <svg class="cover-art" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="snow" width="115" height="105" patternUnits="userSpaceOnUse">
+          <circle cx="15" cy="20" r="3" fill="#d9f5ff" opacity=".6"/>
+          <circle cx="83" cy="65" r="2" fill="#d9f5ff" opacity=".5"/>
+          <path d="M45 61v18m-9-9h18m-15-6 12 12m0-12L39 76"
+                fill="none" stroke="#d9f5ff" stroke-width="1.4" opacity=".5"/>
+        </pattern>
+        <linearGradient id="pine" x2="0" y2="1">
+          <stop stop-color="#43af88"/>
+          <stop offset="1" stop-color="#0d624e"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="780" fill="url(#snow)"/>
+      <path d="M0 704Q212 645 479 713T1200 682V780H0Z" fill="#d6e9e4" opacity=".18"/>
+      <g transform="rotate(-5 955 225)">
+        <rect x="802" y="110" width="352" height="243" rx="14" fill="#a66e49"/>
+        <rect x="814" y="122" width="328" height="219" rx="8" fill="#153e3a"/>
+        <g fill="none" stroke="#eee0b4" stroke-width="3" opacity=".58">
+          <path d="M849 158h198m-198 21h232m-232 21h152"/>
+          <path d="M1098 237v56m-28-28h56m-48-20 40 40m0-40-40 40"/>
+        </g>
+        <rect x="1032" y="331" width="56" height="7" rx="3" fill="#fff0d0"/>
+      </g>
+      <g transform="translate(56 300)">
+        <rect x="139" y="316" width="37" height="86" rx="5" fill="#945a42"/>
+        <path d="M157 11 57 151h42L24 251h51L0 355h316l-75-104h51l-75-100h42Z"
+              fill="url(#pine)" stroke="#8ad0aa" stroke-width="3"/>
+        <path d="M85 154q73 52 143 0M57 253q92 66 204 0M47 323q103 35 222-5"
+              fill="none" stroke="#ffe097" stroke-width="5" opacity=".85"/>
+        <path d="m157-26 9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3Z" fill="#ffe097"/>
+        <g fill="#ed7770">
+          <circle cx="107" cy="160" r="10"/><circle cx="194" cy="198" r="11"/>
+          <circle cx="133" cy="255" r="11"/><circle cx="228" cy="280" r="10"/>
+          <circle cx="79" cy="300" r="10"/>
+        </g>
+        <g fill="#9de1f0">
+          <circle cx="166" cy="126" r="8"/><circle cx="152" cy="206" r="8"/>
+          <circle cx="170" cy="312" r="10"/><circle cx="251" cy="324" r="8"/>
+        </g>
+      </g>
+      <g stroke="#fff0bf" stroke-width="4">
+        <path d="M27 689h105v60H27z" fill="#a6374d"/>
+        <path d="M74 689v60m-47-38h105M74 689q-38-35-33-12 5 12 33 12 38-35 33-12-5 12-33 12" fill="none"/>
+        <path d="M283 687h107v70H283z" fill="#286d8d"/>
+        <path d="M338 687v70m-55-48h107m-52-22q-36-36-31-13 5 13 31 13 36-36 31-13-5 13-31 13" fill="none"/>
+        <path d="M400 721h78v45h-78z" fill="#a6374d"/>
+        <path d="M438 721v45m-38-26h78" fill="none"/>
+      </g>
+      <g transform="rotate(9 1010 672)">
+        <rect x="903" y="641" width="243" height="66" rx="6" fill="#aa4555"/>
+        <rect x="894" y="617" width="254" height="63" rx="6" fill="#f8e3b5"/>
+        <path d="M925 629v40m15-32h182m-182 12h182m-182 12h182" stroke="#537d91" fill="none"/>
+        <path d="M996 611h134l21 6-21 6H996Z" fill="#ecb544"/>
+      </g>
+      <path d="M-20 28Q150 145 307 52T600 51T895 49T1220 24"
+            fill="none" stroke="#ffe8a0" stroke-width="4" opacity=".75"/>
+      <g fill="#ffdc7d">
+        <circle cx="60" cy="71" r="9"/><circle cx="154" cy="92" r="10"/><circle cx="267" cy="72" r="8"/>
+        <circle cx="408" cy="29" r="9"/><circle cx="547" cy="37" r="8"/><circle cx="658" cy="67" r="9"/>
+        <circle cx="780" cy="83" r="10"/><circle cx="917" cy="41" r="8"/><circle cx="1032" cy="30" r="9"/>
+        <circle cx="1133" cy="43" r="10"/>
+      </g>
+    </svg>
+    <div class="cover-title">
+      <p class="kicker">Зимняя игра для учительской</p>
+      <h1>Учительское бинго</h1>
+      <button id="play" class="play" type="button">Играть</button>
     </div>
+  </main>
 
-    <section id="splash" class="splash" aria-labelledby="title">
-      <div class="tree" aria-hidden="true">🎄</div>
-      <p class="eyebrow">❄ Зимняя игра для школы ❄</p>
-      <h1 id="title">Учительское бинго</h1>
-      <button id="play" class="primary large" type="button">Играть</button>
-    </section>
-
-    <p id="connection" class="status" role="status" hidden></p>
-    <p id="error" class="error" role="alert" hidden></p>
-
-    <section id="roles" class="panel narrow" hidden>
-      <h2>Выберите роль</h2>
-      <p class="muted">Ведущий создаёт комнату. Участник входит по коду и играет на своей карточке.</p>
-      <div class="row">
-        <button id="choosePlayer" class="primary large" type="button">Участник</button>
-        <button id="chooseHost" class="large" type="button">Ведущий</button>
+  <main id="app" class="app" hidden>
+    <header class="mast">
+      <strong>❄ Учительское бинго</strong>
+      <div class="mast-end">
+        <span id="connection" class="connection"></span>
+        <button id="menu" type="button" class="secondary" hidden>В меню</button>
       </div>
-      <div id="resumeBox" hidden>
-        <p id="resumeLabel" class="status"></p>
-        <button id="resume" type="button">Вернуться в комнату</button>
-      </div>
-    </section>
+    </header>
+    <p id="working" class="working" role="status" hidden></p>
+    <p id="error" class="message" role="alert" hidden></p>
 
-    <section id="join" class="panel narrow" hidden>
-      <h2>Вход участника</h2>
-      <form id="joinForm">
-        <label>Код комнаты
-          <input id="joinCode" name="code" required maxlength="16" autocomplete="off"
-                 autocapitalize="characters" spellcheck="false" placeholder="16 символов">
-        </label>
-        <label>Игровой никнейм
-          <input id="nick" name="nick" required maxlength="24" autocomplete="off">
-          <small>Не указывайте настоящее имя, адрес, почту или телефон.</small>
-        </label>
-        <div class="row">
-          <button id="joinButton" class="primary" type="submit">Войти в комнату</button>
-          <button id="joinBack" type="button">К выбору роли</button>
-        </div>
-      </form>
-    </section>
-
-    <section id="create" class="panel narrow" hidden>
-      <h2>Вход ведущего</h2>
-      <p class="muted">Создайте комнату и передайте её код участникам. У ведущего нет игровой карточки.</p>
-      <div class="row">
-        <button id="createButton" class="primary" type="button">Создать комнату</button>
-        <button id="createBack" type="button">К выбору роли</button>
+    <section id="lobby" class="lobby" aria-labelledby="lobby-title">
+      <h1 id="lobby-title" tabindex="-1">Выберите роль</h1>
+      <p>Для двух игроков нужны разные устройства или разные профили браузера. Две вкладки одного профиля обычно используют один и тот же анонимный вход.</p>
+      <p><button id="retry" type="button" class="secondary" hidden>Повторить подключение</button></p>
+      <div class="roles">
+        <section class="panel">
+          <h2>Ведущий</h2>
+          <p>Создайте комнату и сообщите её код участникам. Возвращайтесь по коду из того же профиля браузера.</p>
+          <button id="create" type="button" disabled>Создать комнату</button>
+          <form id="resume-form">
+            <label for="host-code">Код своей комнаты</label>
+            <input id="host-code" class="room-input" maxlength="8" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button id="resume" type="submit" class="secondary" disabled>Вернуться в комнату</button>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>Участник</h2>
+          <p>Вход в новую комнату — до первого розыгрыша. При повторном входе из того же профиля достаточно кода.</p>
+          <form id="join-form">
+            <label for="player-code">Код комнаты</label>
+            <input id="player-code" class="room-input" maxlength="8" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <label for="nickname">Игровой никнейм</label>
+            <input id="nickname" maxlength="24" autocomplete="off" placeholder="Например, Снежный мел">
+            <p>Не указывайте ФИО, электронную почту или телефон.</p>
+            <button id="join" type="submit" disabled>Войти</button>
+          </form>
+        </section>
       </div>
     </section>
 
-    <section id="game" hidden>
-      <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
-      <div id="confetti" class="confetti" aria-hidden="true"></div>
-      <div class="top row space">
-        <p id="gameIdentity"></p>
-        <button id="leave" type="button">К выбору роли</button>
+    <section id="host" hidden>
+      <div class="toolbar">
+        <div>
+          <h1>Комната <span id="room-code" class="room-code"></span></h1>
+          <p id="host-round"></p>
+        </div>
+        <strong id="draw-count"></strong>
       </div>
-      <p id="gameStatus" class="status" role="status"></p>
+      <div class="stage" aria-live="polite" aria-atomic="true">
+        <div id="card-number" class="card-number" hidden></div>
+        <h2 id="prompt" class="prompt"></h2>
+      </div>
+      <div class="toolbar host-actions">
+        <button id="draw" type="button">Вытянуть карточку</button>
+        <p id="host-hint"></p>
+      </div>
+      <div class="host-lower">
+        <details class="panel">
+          <summary id="history-title">История</summary>
+          <ol id="history"></ol>
+        </details>
+        <details class="panel" open>
+          <summary id="roster-title">Участники</summary>
+          <ul id="roster"></ul>
+        </details>
+      </div>
+    </section>
 
-      <section id="hostView" hidden>
-        <div class="row space">
-          <div>Код комнаты: <span id="roomCode" class="room-code"></span></div>
-          <button id="copy" type="button">Скопировать код</button>
-        </div>
-        <div class="host-stage" aria-live="polite" aria-atomic="true">
-          <p id="hostKicker" class="eyebrow"></p>
-          <h2 id="hostPrompt" class="host-prompt"></h2>
-        </div>
-        <div class="row host-controls">
-          <button id="start" class="primary large" type="button">Начать игру</button>
-          <button id="draw" class="primary large" type="button">Вытянуть следующую карточку</button>
-          <button id="next" class="primary large" type="button">Следующий раунд</button>
-        </div>
-        <div class="panel summary">
-          <h3>Победители</h3>
-          <ol id="hostWinners"></ol>
-          <details>
-            <summary id="historySummary">История колоды</summary>
-            <ol id="history"></ol>
-          </details>
-        </div>
-      </section>
-
-      <section id="playerView" hidden>
-        <div class="panel">
-          <div class="row space">
-            <h2>Ваша карточка</h2>
-            <button id="bingo" class="primary large" type="button">Бинго!</button>
-          </div>
-          <p id="playerTip" class="muted"></p>
-          <p class="status mobile-note">На узком экране поле можно прокрутить вправо.</p>
-          <div class="board-wrap" tabindex="0" role="region" aria-label="Поле бинго">
-            <div id="board" class="board"></div>
-          </div>
-        </div>
-      </section>
+    <section id="player" class="player" hidden aria-label="Игровое поле">
+      <h1 id="player-round" class="player-round"></h1>
+      <p id="player-status" class="player-status"></p>
+      <p id="player-winner" class="player-winner" role="status" hidden></p>
+      <div id="board" class="board" aria-label="Ваше поле бинго"></div>
+      <button id="bingo" type="button" class="bingo">Bingo!</button>
     </section>
   </main>
 
+  <canvas id="confetti" class="confetti" aria-hidden="true" hidden></canvas>
+  <div id="host-win" class="host-win" hidden>
+    <div class="medal">
+      <div role="status" aria-atomic="true">
+        <h2 id="medal-title" class="medal-title"></h2>
+        <p id="medal-name" class="medal-name"></p>
+      </div>
+      <p id="medal-end" hidden>Все три раунда завершены.</p>
+      <p id="medal-error" class="message" role="alert" hidden></p>
+      <div class="medal-actions">
+        <button id="next" type="button">Следующий раунд</button>
+        <button id="win-menu" type="button" class="secondary">В меню</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-  "use strict";
+    "use strict";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyC_t8mpwoX59OGjEkyEmJNOrMeHe2EiHSw",
-    authDomain: "uchitelskoe-bingo.firebaseapp.com",
-    databaseURL: "https://uchitelskoe-bingo-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "uchitelskoe-bingo",
-    storageBucket: "uchitelskoe-bingo.firebasestorage.app",
-    messagingSenderId: "591541289750",
-    appId: "1:591541289750:web:d5dee0512aaae5babc4637"
-  };
-
-  const prompts = [
-    `Пили чай из кружки с надписью про учителей.`,
-    `Проверяли тетради в выходной — «совсем чуть-чуть».`,
-    `Сказали: «Сейчас быстренько объясню» — и начали новую тему.`,
-    `Искали маркер (мел), который всё это время был в руке.`,
-    `Сказали: «Последний пример» — и написали ещё два.`,
-    `Начинали разговор про "а помните, как в девятом "Б"" — и половина стола не помнит, но кивает.`,
-    `Сказали: «Я подожду» — и выдержали театральную паузу.`,
-    `Произнёсли "А голову ты дома не забыл?" — и только потом понял, что разговор был с директором.`,
-    `Сказали: «Это лёгкое задание» — и открыли целую страницу упражнений.`,
-    `Объявили «маленькую самостоятельную» с очень серьёзным лицом.`,
-    `Сказали: «Не буду вас задерживать» — и вспомнили ещё одну важную вещь.`,
-    `Хвастались новой ручкой — "пишет мягко, не то что та, красная".`,
-    `Произнёсли: «Запишите, это пригодится» с интонацией пророчества.`,
-    `Проверили журнал и задумчиво сказали: «Так-так-так…»`,
-    `Спросили: «Кто не понял?» — и класс дружно начал изучать парты.`,
-    `Начали диктовать домашнее задание со скоростью аудиокниги.`,
-    `Попытались включить проектор, а тот решил устроить выходной.`,
-    `Говорили "Скорее бы каникулы" в сентябре.`,
-    `Сказали "Я быстренько, на пять минут" — и пропал в учительской на полчаса.`,
-    `Взяли стопку тетрадей со словами: «Тут совсем немного» и проверяли дольше всего.`,
-    `Начинали с фразы «Я только напомню…» — и напомнили обо всём.`,
-    `Перепутали день недели и пришёл с готовым уроком, который был вчера.`,
-    `Посмотрели на часы с выражением: «Как уже звонок?»`,
-    `Сказали "вопросы есть?" — и ровно в этот момент поднялась рука с вопросом не по теме, не по уроку и не по этому предмету.`
-  ];
-  const ids = "abcdefghijklmnopqrstuvwx";
-  const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const promptOf = id => prompts[ids.indexOf(id)];
-  const validCode = code => /^[A-Z0-9]{16}$/.test(code);
-  const storeKey = "teacher-bingo-winter-session-v1";
-  const $ = id => document.getElementById(id);
-  const motionOff = matchMedia("(prefers-reduced-motion: reduce)");
-  const linePatterns = [];
-  for (let i = 0; i < 5; i++) {
-    linePatterns.push(Array.from({ length: 5 }, (_, j) => i * 5 + j));
-    linePatterns.push(Array.from({ length: 5 }, (_, j) => j * 5 + i));
-  }
-  linePatterns.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
-
-  let sdk = null, authJob = null, connected = null;
-  let screen = "splash", pending = false, delayed = false;
-  let room = null, subscriptions = [], roomVersion = 0;
-  let state = {}, ready = new Set(), failedRead = false;
-  let boardLayout = "", boardIds = [], cells = new Map();
-  let visibleWin = "", historyKey = null, confettiTimer = 0;
-
-  function localError(code, message) {
-    return Object.assign(new Error(message), { code });
-  }
-
-  function randomBelow(n) {
-    const sample = new Uint32Array(1);
-    const range = 4294967296;
-    const limit = range - range % n;
-    do { crypto.getRandomValues(sample); } while (sample[0] >= limit);
-    return sample[0] % n;
-  }
-
-  function roomCode() {
-    return Array.from({ length: 16 }, () => codeAlphabet[randomBelow(codeAlphabet.length)]).join("");
-  }
-
-  function shuffledLayout() {
-    const items = [...ids];
-    for (let i = items.length - 1; i > 0; i--) {
-      const j = randomBelow(i + 1);
-      [items[i], items[j]] = [items[j], items[i]];
-    }
-    return items.join("");
-  }
-
-  function isDenied(error) {
-    return /permission[\s_-]denied/i.test(`${error?.code || ""} ${error?.message || error || ""}`);
-  }
-
-  function clearError() {
-    $("error").hidden = true;
-    $("error").textContent = "";
-  }
-
-  function report(error, context) {
-    const raw = String(error?.message || error || "Неизвестная ошибка");
-    const code = error?.code || (isDenied(error) ? "permission-denied" : "");
-    const hints = {
-      "auth/api-key-not-valid": "Сверьте apiKey с конфигурацией веб-приложения в Firebase Console.",
-      "auth/unauthorized-domain": "Проверьте домен страницы в Authentication → Settings → Authorized domains.",
-      "auth/operation-not-allowed": "Проверьте, включён ли способ входа Anonymous.",
-      "auth/network-request-failed": "Проверьте подключение и доступность Firebase из браузера."
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_t8mpwoX59OGjEkyEmJNOrMeHe2EiHSw",
+      authDomain: "uchitelskoe-bingo.firebaseapp.com",
+      databaseURL: "https://uchitelskoe-bingo-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "uchitelskoe-bingo",
+      storageBucket: "uchitelskoe-bingo.firebasestorage.app",
+      messagingSenderId: "591541289750",
+      appId: "1:591541289750:web:d5dee0512aaae5babc4637"
     };
-    $("error").textContent = `${context}${code ? ` — ${code}` : ""}\n${raw}` +
-      (hints[code] ? `\n${hints[code]}` : "");
-    $("error").hidden = false;
-  }
 
-  function renderConnection() {
-    const el = $("connection");
-    if (screen === "splash") { el.hidden = true; return; }
-    el.hidden = false;
-    if (!navigator.onLine) {
-      el.textContent = "Нет подключения к интернету. Подтверждение действия может задержаться.";
-    } else if (pending && delayed) {
-      el.textContent = "Firebase пока не подтвердил действие. Проверьте сеть, не повторяйте действие до ответа.";
-    } else if (pending) {
-      el.textContent = "Ожидаем ответ Firebase…";
-    } else if (authJob) {
-      el.textContent = "Выполняется анонимный вход…";
-    } else if (!sdk?.auth.currentUser) {
-      el.textContent = "Анонимный вход ещё не подтверждён.";
-    } else if (connected) {
-      el.textContent = "Подключено к Firebase.";
-    } else {
-      el.textContent = "Ожидаем соединения с Realtime Database…";
+    const prompts = [
+      `Пили чай из кружки с надписью про учителей.`,
+      `Проверяли тетради в выходной — «совсем чуть-чуть».`,
+      `Сказали: «Сейчас быстренько объясню» — и начали новую тему.`,
+      `Искали маркер (мел), который всё это время был в руке.`,
+      `Сказали: «Последний пример» — и написали ещё два.`,
+      `Начинали разговор про "а помните, как в девятом "Б"" — и половина стола не помнит, но кивает.`,
+      `Сказали: «Я подожду» — и выдержали театральную паузу.`,
+      `Произнёсли "А голову ты дома не забыл?" — и только потом понял, что разговор был с директором.`,
+      `Сказали: «Это лёгкое задание» — и открыли целую страницу упражнений.`,
+      `Объявили «маленькую самостоятельную» с очень серьёзным лицом.`,
+      `Сказали: «Не буду вас задерживать» — и вспомнили ещё одну важную вещь.`,
+      `Хвастались новой ручкой — "пишет мягко, не то что та, красная".`,
+      `Произнёсли: «Запишите, это пригодится» с интонацией пророчества.`,
+      `Проверили журнал и задумчиво сказали: «Так-так-так…»`,
+      `Спросили: «Кто не понял?» — и класс дружно начал изучать парты.`,
+      `Начали диктовать домашнее задание со скоростью аудиокниги.`,
+      `Попытались включить проектор, а тот решил устроить выходной.`,
+      `Говорили "Скорее бы каникулы" в сентябре.`,
+      `Сказали "Я быстренько, на пять минут" — и пропал в учительской на полчаса.`,
+      `Взяли стопку тетрадей со словами: «Тут совсем немного» и проверяли дольше всего.`,
+      `Начинали с фразы «Я только напомню…» — и напомнили обо всём.`,
+      `Перепутали день недели и пришёл с готовым уроком, который был вчера.`,
+      `Посмотрели на часы с выражением: «Как уже звонок?»`,
+      `Сказали "вопросы есть?" — и ровно в этот момент поднялась рука с вопросом не по теме, не по уроку и не по этому предмету.`
+    ];
+
+    const CELLS = "ABCDEFGHIJKLMNOPQRSTUVWX";
+    const CODES = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const GOALS = { "1": "1 полная линия", "2": "3 полные линии суммарно", "3": "все 24 числа" };
+    const LINES = [];
+    for (let i = 0; i < 5; i++) {
+      LINES.push(Array.from({ length: 5 }, (_, j) => 5 * i + j));
+      LINES.push(Array.from({ length: 5 }, (_, j) => 5 * j + i));
     }
-  }
+    LINES.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
 
-  addEventListener("online", renderConnection);
-  addEventListener("offline", renderConnection);
+    const $ = id => document.getElementById(id);
+    const numberOf = cell => CELLS.indexOf(cell) + 1;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sdkBase = "https://www.gstatic.com/firebasejs/12.0.0/";
 
-  async function ensureAuth() {
-    if (authJob) return authJob;
-    authJob = (async () => {
-      if (!sdk) {
-        const [appMod, authMod, dbMod] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js")
-        ]);
-        const app = appMod.initializeApp(firebaseConfig);
-        const auth = authMod.getAuth(app);
-        const db = dbMod.getDatabase(app);
-        sdk = { auth, db, ...dbMod, signInAnonymously: authMod.signInAnonymously };
+    let sdk = null;
+    let appInstance = null;
+    let db = null;
+    let uid = null;
+    let connected = false;
+    let booting = false;
+    let busy = false;
+    let session = null;
+    let confettiFrame = 0;
+
+    function tagged(code, message) {
+      return Object.assign(new Error(message), { code });
+    }
+
+    function randomIndex(length) {
+      const value = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / length) * length;
+      do { crypto.getRandomValues(value); } while (value[0] >= limit);
+      return value[0] % length;
+    }
+
+    function randomCode() {
+      return Array.from({ length: 8 }, () => CODES[randomIndex(CODES.length)]).join("");
+    }
+
+    function randomBoard() {
+      const cells = [...CELLS];
+      for (let i = cells.length - 1; i > 0; i--) {
+        const j = randomIndex(i + 1);
+        [cells[i], cells[j]] = [cells[j], cells[i]];
+      }
+      return cells.join("");
+    }
+
+    function readCode(id) {
+      const code = $(id).value.trim().toUpperCase();
+      if (!/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/.test(code)) {
+        throw tagged("bingo/bad-room-code", "Код комнаты должен состоять из 8 символов. Скопируйте код у ведущего.");
+      }
+      return code;
+    }
+
+    function roomRef(code, tail = "") {
+      return sdk.ref(db, `rooms/${code}${tail ? "/" + tail : ""}`);
+    }
+
+    function setError(text = "") {
+      for (const id of ["error", "medal-error"]) {
+        $(id).textContent = text;
+        $(id).hidden = !text;
+      }
+    }
+
+    function showError(action, error) {
+      const code = error?.code || error?.name || "unknown";
+      const detail = error?.message || String(error);
+      let hint = "";
+      if (code === "auth/api-key-not-valid") {
+        hint = " Проверьте точное значение apiKey в актуальном веб-конфиге проекта uchitelskoe-bingo (особенно O и 0), принадлежность ключа этому проекту и ограничения ключа в Google Cloud: разрешённый HTTP-источник и доступ к API Firebase Authentication.";
+      } else if (code === "auth/operation-not-allowed") {
+        hint = " В Firebase Authentication проверьте, что включён анонимный вход.";
+      } else if (code === "auth/unauthorized-domain") {
+        hint = " Проверьте домен kamenskaya-ira99-max.github.io в Authentication → Settings → Authorized domains.";
+      } else if (/permission[_ -]denied/i.test(`${code} ${detail}`)) {
+        hint = " Проверьте опубликованные правила, код комнаты и профиль браузера. Новый участник не может войти после первого розыгрыша; победителя раунда нельзя заменить.";
+      }
+      setError(`${action}: ${code}. ${detail}${hint}`);
+    }
+
+    async function boot() {
+      if (booting || uid) return;
+      booting = true;
+      setError();
+      $("retry").hidden = true;
+      $("working").textContent = "Подключение к Firebase…";
+      $("working").hidden = false;
+      try {
+        if (!sdk) {
+          try {
+            const [appSDK, authSDK, databaseSDK] = await Promise.all([
+              import(sdkBase + "firebase-app.js"),
+              import(sdkBase + "firebase-auth.js"),
+              import(sdkBase + "firebase-database.js")
+            ]);
+            sdk = { ...appSDK, ...authSDK, ...databaseSDK };
+          } catch (error) {
+            throw tagged("bingo/sdk-load-failed",
+              `Не загрузился Firebase SDK 12.0.0 с www.gstatic.com. Проверьте сеть и перезагрузите страницу. ${error?.message || ""}`);
+          }
+        }
+        appInstance ??= sdk.initializeApp(firebaseConfig);
+        const auth = sdk.getAuth(appInstance);
+        await auth.authStateReady();
+        const user = auth.currentUser ?? (await sdk.signInAnonymously(auth)).user;
+        if (!user.isAnonymous) {
+          throw tagged("bingo/not-anonymous", "Для этой игры нужен анонимный профиль Firebase.");
+        }
+        db = sdk.getDatabase(appInstance);
+        uid = user.uid;
         sdk.onValue(sdk.ref(db, ".info/connected"), snapshot => {
           connected = snapshot.val() === true;
-          renderConnection();
-        });
-      }
-      await sdk.auth.authStateReady();
-      const user = sdk.auth.currentUser || (await sdk.signInAnonymously(sdk.auth)).user;
-      if (!user.isAnonymous) {
-        throw localError("bingo/anonymous-required", "Для игры нужен анонимный профиль Firebase.");
-      }
-      return user;
-    })();
-    renderConnection();
-    try {
-      return await authJob;
-    } finally {
-      authJob = null;
-      renderConnection();
-    }
-  }
-
-  function readSession() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storeKey));
-      return saved && validCode(saved.code) && ["host", "player"].includes(saved.role) &&
-        typeof saved.uid === "string" ? saved : null;
-    } catch { return null; }
-  }
-
-  function saveSession(value) {
-    try { localStorage.setItem(storeKey, JSON.stringify(value)); } catch {}
-  }
-
-  function show(name) {
-    screen = name;
-    for (const id of ["splash", "roles", "join", "create", "game"]) $(id).hidden = id !== name;
-    if (name === "roles") {
-      const saved = readSession();
-      $("resumeBox").hidden = !saved;
-      if (saved) {
-        $("resumeLabel").textContent =
-          `${saved.role === "host" ? "Ведущий" : "Участник"} · ${saved.code}`;
-      }
-    }
-    if (name === "game") {
-      $("hostView").hidden = room?.role !== "host";
-      $("playerView").hidden = room?.role !== "player";
-    }
-    updateButtons();
-  }
-
-  function updateButtons() {
-    for (const id of [
-      "chooseHost", "choosePlayer", "joinBack", "createBack", "joinButton",
-      "createButton", "resume", "leave"
-    ]) $(id).disabled = pending;
-    renderConnection();
-    if (screen === "game") renderGame();
-  }
-
-  async function action(context, operation) {
-    if (pending) return;
-    clearError();
-    pending = true;
-    delayed = false;
-    const timer = setTimeout(() => { delayed = true; renderConnection(); }, 8000);
-    updateButtons();
-    try {
-      await operation();
-    } catch (error) {
-      report(error, context);
-    } finally {
-      clearTimeout(timer);
-      pending = false;
-      delayed = false;
-      updateButtons();
-    }
-  }
-
-  function dbRef(path) { return sdk.ref(sdk.db, path); }
-  function pathOf(suffix) { return `rooms/${room.code}/${suffix}`; }
-
-  async function readPlayer(code, uid) {
-    try {
-      return (await sdk.get(dbRef(`rooms/${code}/players/${uid}`))).val();
-    } catch (error) {
-      if (isDenied(error)) return null;
-      throw error;
-    }
-  }
-
-  async function enroll(code, nick, uid) {
-    if (await readPlayer(code, uid)) return;
-    let rejected;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const layout = shuffledLayout();
-      try {
-        await sdk.update(dbRef(`rooms/${code}`), {
-          [`players/${uid}`]: { nick, layout },
-          [`layouts/${layout}`]: uid
-        });
-        return;
+          render();
+        }, error => showError("Статус соединения", error));
       } catch (error) {
-        if (!isDenied(error)) throw error;
-        rejected = error;
-        if (await readPlayer(code, uid)) return;
+        showError("Подключение", error);
+        $("retry").hidden = false;
+      } finally {
+        booting = false;
+        $("working").hidden = true;
+        render();
       }
     }
-    throw rejected;
-  }
 
-  function detachRoom() {
-    roomVersion++;
-    subscriptions.forEach(unsubscribe => unsubscribe());
-    subscriptions = [];
-    room = null;
-    state = {};
-    ready = new Set();
-    failedRead = false;
-    boardLayout = "";
-    boardIds = [];
-    cells = new Map();
-    $("board").replaceChildren();
-    historyKey = null;
-    visibleWin = "";
-    $("banner").hidden = true;
-    $("banner").textContent = "";
-    $("game").classList.remove("with-banner");
-    clearTimeout(confettiTimer);
-    $("confetti").replaceChildren();
-  }
+    async function action(label, operation) {
+      if (busy || !uid) return;
+      setError();
+      if (!connected) {
+        showError(label, tagged("bingo/offline", "Соединение с базой данных отсутствует."));
+        return;
+      }
+      busy = true;
+      $("working").textContent = `${label}…`;
+      $("working").hidden = false;
+      render();
+      try {
+        await operation();
+      } catch (error) {
+        showError(label, error);
+      } finally {
+        busy = false;
+        $("working").hidden = true;
+        render();
+      }
+    }
 
-  function openRoom(value) {
-    detachRoom();
-    room = value;
-    saveSession(value);
-    show("game");
-    const version = roomVersion;
-    const streams = [
-      ["game", "game"],
-      ["wins", "wins"],
-      room.role === "host" ? ["roster", "players"] : ["player", `players/${room.uid}`]
-    ];
-    for (const [key, suffix] of streams) {
-      subscriptions.push(sdk.onValue(dbRef(pathOf(suffix)), snapshot => {
-        if (version !== roomVersion) return;
-        state[key] = snapshot.val();
-        ready.add(key);
-        renderGame();
-      }, error => {
-        if (version !== roomVersion) return;
-        failedRead = true;
-        report(error, "Не удалось прочитать данные комнаты");
-        renderGame();
+    function stopConfetti() {
+      cancelAnimationFrame(confettiFrame);
+      confettiFrame = 0;
+      $("confetti").hidden = true;
+    }
+
+    function celebrate() {
+      stopConfetti();
+      if (motion.matches) return;
+      const canvas = $("confetti");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const width = innerWidth;
+      const height = innerHeight;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const colors = ["#ffda70", "#f37e84", "#87e9ec", "#fff2cf", "#a0f2b1", "#9abaff"];
+      const particles = Array.from({ length: 225 }, (_, i) => ({
+        x: Math.random() * width, y: -25 - Math.random() * height * .65,
+        vx: (Math.random() - .5) * 145, vy: 100 + Math.random() * 255,
+        size: 3 + Math.random() * 7, spin: (Math.random() - .5) * 10,
+        phase: Math.random() * 6.28, color: colors[i % colors.length]
       }));
+      const start = performance.now();
+      canvas.hidden = false;
+      function frame(now) {
+        const t = (now - start) / 1000;
+        if (t > 4.6 || motion.matches) {
+          stopConfetti();
+          return;
+        }
+        ctx.clearRect(0, 0, width, height);
+        ctx.globalAlpha = Math.min(.82, (4.6 - t) * .65);
+        for (const p of particles) {
+          const rawX = p.x + p.vx * t + 24 * Math.sin(t * 4 + p.phase);
+          const x = ((rawX % width) + width) % width;
+          const y = p.y + p.vy * t + 36 * t * t;
+          if (y < -20 || y > height + 20) continue;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.phase + p.spin * t);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * .65);
+          ctx.restore();
+        }
+        confettiFrame = requestAnimationFrame(frame);
+      }
+      confettiFrame = requestAnimationFrame(frame);
     }
-  }
 
-  $("play").addEventListener("click", () => {
-    show("roles");
-    ensureAuth().catch(error => report(error, "Не удалось выполнить анонимный вход"));
-  });
-  $("choosePlayer").addEventListener("click", () => { show("join"); $("joinCode").focus(); });
-  $("chooseHost").addEventListener("click", () => show("create"));
-  $("joinBack").addEventListener("click", () => show("roles"));
-  $("createBack").addEventListener("click", () => show("roles"));
-  $("leave").addEventListener("click", () => { detachRoom(); clearError(); show("roles"); });
+    function leaveRoom() {
+      if (busy) return;
+      for (const unsubscribe of session?.subscriptions || []) unsubscribe();
+      session = null;
+      stopConfetti();
+      setError();
+      render();
+      $("lobby-title").focus();
+    }
 
-  $("createButton").addEventListener("click", () => action("Не удалось создать комнату", async () => {
-    const user = await ensureAuth();
-    const code = roomCode();
-    await sdk.set(dbRef(`rooms/${code}/host`), user.uid);
-    openRoom({ role: "host", code, uid: user.uid });
-  }));
-
-  $("joinForm").addEventListener("submit", event => {
-    event.preventDefault();
-    action("Не удалось войти: проверьте код. Новые участники входят только до старта", async () => {
-      const code = $("joinCode").value.trim().toUpperCase();
-      const nick = $("nick").value.trim();
-      if (!validCode(code)) {
-        throw localError("bingo/invalid-room-code", "Введите 16 латинских букв и/или цифр из кода комнаты.");
+    function makeBoard(s) {
+      const board = $("board");
+      board.replaceChildren();
+      s.positions = [...s.layout];
+      s.positions.splice(12, 0, null);
+      s.buttons = new Map();
+      for (const cell of s.positions) {
+        if (cell === null) {
+          const free = document.createElement("span");
+          free.className = "free";
+          free.textContent = "❄";
+          free.setAttribute("role", "img");
+          free.setAttribute("aria-label", "Свободный центр");
+          board.append(free);
+          continue;
+        }
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "tile";
+        tile.setAttribute("aria-label", String(numberOf(cell)));
+        tile.setAttribute("aria-pressed", "false");
+        const inner = document.createElement("span");
+        inner.className = "tile-inner";
+        inner.setAttribute("aria-hidden", "true");
+        const front = document.createElement("span");
+        front.className = "face front";
+        front.textContent = String(numberOf(cell));
+        const back = document.createElement("span");
+        back.className = "face back";
+        back.append(document.createTextNode(String(numberOf(cell))));
+        const check = document.createElement("small");
+        check.textContent = "✓";
+        back.append(check);
+        inner.append(front, back);
+        tile.append(inner);
+        tile.addEventListener("click", () => toggleCell(cell));
+        s.buttons.set(cell, tile);
+        board.append(tile);
       }
-      if (!nick || nick.length > 24) {
-        throw localError("bingo/invalid-nickname", "Игровой никнейм должен содержать от 1 до 24 символов.");
+    }
+
+    function openRoom(role, code, layout = "", nick = "") {
+      const s = {
+        role, code, layout, nick, game: null, wins: null, marks: null,
+        roster: {}, subscriptions: [], celebrated: new Set()
+      };
+      session = s;
+      if (role === "player") makeBoard(s);
+
+      function watch(path, field, empty) {
+        s.subscriptions.push(sdk.onValue(roomRef(code, path), snapshot => {
+          if (session !== s) return;
+          s[field] = snapshot.val() ?? empty;
+          render();
+        }, error => {
+          if (session !== s) return;
+          s[field] = null;
+          showError(`Чтение ${path}`, error);
+          render();
+        }));
       }
-      const user = await ensureAuth();
-      await enroll(code, nick, user.uid);
-      openRoom({ role: "player", code, uid: user.uid });
+
+      watch("game", "game", null);
+      watch("wins", "wins", {});
+      if (role === "host") watch("roster", "roster", {});
+      else watch(`marks/${uid}`, "marks", {});
+      render();
+    }
+
+    function createRoom() {
+      return action("Создание комнаты", async () => {
+        const code = randomCode();
+        await sdk.set(roomRef(code, "game"), {
+          host: uid, round: "1", order: "-", before: "-", current: "-"
+        });
+        $("host-code").value = code;
+        openRoom("host", code);
+      });
+    }
+
+    function resumeHost() {
+      return action("Возврат ведущего", async () => {
+        const code = readCode("host-code");
+        const snapshot = await sdk.get(roomRef(code, "game"));
+        if (snapshot.val()?.host !== uid) {
+          throw tagged("bingo/not-host", "Вернуться ведущим можно только из профиля, в котором создана комната.");
+        }
+        openRoom("host", code);
+      });
+    }
+
+    function joinPlayer() {
+      return action("Вход участника", async () => {
+        const code = readCode("player-code");
+        const [savedBoard, savedNick] = await Promise.all([
+          sdk.get(roomRef(code, `boards/${uid}`)),
+          sdk.get(roomRef(code, `roster/${uid}`))
+        ]);
+        if (savedBoard.exists() && savedNick.exists()) {
+          openRoom("player", code, savedBoard.val(), savedNick.val());
+          return;
+        }
+        const nick = $("nickname").value.trim();
+        if (!nick || nick.length > 24 || nick.includes("@")) {
+          throw tagged("bingo/bad-nickname", "Введите игровой никнейм длиной от 1 до 24 символов, без адреса электронной почты.");
+        }
+        const layout = randomBoard();
+        await sdk.update(roomRef(code), {
+          [`roster/${uid}`]: nick,
+          [`boards/${uid}`]: layout,
+          [`layoutKeys/${layout}`]: uid
+        });
+        openRoom("player", code, layout, nick);
+      });
+    }
+
+    function markedAt(marks, cell, round) {
+      const history = marks?.[cell];
+      for (let r = Number(round); r >= 1; r--) {
+        if (typeof history?.[String(r)] === "boolean") return history[String(r)];
+      }
+      return false;
+    }
+
+    function tally(s, round) {
+      const on = cell => cell === null || markedAt(s.marks, cell, round);
+      return {
+        numbers: [...s.layout].filter(on).length,
+        lines: LINES.filter(line => line.every(i => on(s.positions[i]))).length
+      };
+    }
+
+    function meets(round, score) {
+      if (round === "1") return score.lines >= 1;
+      if (round === "2") return score.lines >= 3;
+      return score.numbers === 24;
+    }
+
+    function getClaim(s) {
+      const game = s?.game;
+      if (!game || !s.marks || !s.wins || s.wins[game.round]) return null;
+      if (!meets(game.round, tally(s, game.round))) return null;
+
+      const hadGoalAtStart = game.round !== "1" &&
+        meets(game.round, tally(s, Number(game.round) - 1));
+      const fallback = game.round === "3" && game.before.length === 25;
+      const requireNewDraw = !fallback && (game.round !== "2" || hadGoalAtStart);
+      const cell = [...s.layout].find(c =>
+        s.marks[c]?.[game.round] === true &&
+        game.order.includes(c) &&
+        (!requireNewDraw || !game.before.includes(c))
+      );
+      return cell ? { round: game.round, cell } : null;
+    }
+
+    function toggleCell(cell) {
+      const s = session;
+      const game = s?.game;
+      if (!game || !s.marks || !s.wins || s.wins[game.round] || !game.order.includes(cell)) return;
+      const round = game.round;
+      const previouslyOn = markedAt(s.marks, cell, Number(round) - 1);
+      return action("Сохранение отметки", async () => {
+        const result = await sdk.runTransaction(roomRef(s.code, `marks/${uid}/${cell}/${round}`),
+          currentValue => !(currentValue ?? previouslyOn),
+          { applyLocally: false });
+        if (!result.committed) {
+          throw tagged("bingo/mark-not-saved", "Отметка не сохранена. Проверьте текущий раунд.");
+        }
+      });
+    }
+
+    function claimWin() {
+      const s = session;
+      const claim = getClaim(s);
+      if (!claim) return;
+      return action("Заявка на бинго", async () => {
+        await sdk.update(roomRef(s.code), {
+          [`claims/${uid}/${claim.round}`]: claim.cell,
+          [`wins/${claim.round}`]: s.nick
+        });
+      });
+    }
+
+    function drawCard() {
+      const s = session;
+      const round = s?.game?.round;
+      if (!round || !s.wins || s.wins[round]) return;
+      return action("Розыгрыш карточки", async () => {
+        const result = await sdk.runTransaction(roomRef(s.code, "game"), game => {
+          if (!game || game.host !== uid || game.round !== round) return;
+          const count = game.order.length - 1;
+          if (count >= (round === "1" ? 23 : 24)) return;
+          const remaining = [...CELLS].filter(c => !game.order.includes(c));
+          const cell = remaining[randomIndex(remaining.length)];
+          return { ...game, order: game.order + cell, current: cell };
+        }, { applyLocally: false });
+        if (!result.committed) {
+          throw tagged("bingo/draw-not-committed", "Розыгрыш не выполнен: раунд изменился или в нём больше нельзя тянуть карточки.");
+        }
+      });
+    }
+
+    function nextRound() {
+      const s = session;
+      const round = s?.game?.round;
+      if (!round || round === "3" || !s.wins?.[round]) return;
+      return action("Переход к следующему раунду", async () => {
+        const result = await sdk.runTransaction(roomRef(s.code, "game"), game => {
+          if (!game || game.host !== uid || game.round !== round) return;
+          return { ...game, round: String(Number(round) + 1), before: game.order };
+        }, { applyLocally: false });
+        if (!result.committed) {
+          throw tagged("bingo/round-not-committed", "Раунд не изменён. Проверьте состояние комнаты.");
+        }
+      });
+    }
+
+    function fillList(element, values) {
+      const items = values.map(value => {
+        const item = document.createElement("li");
+        item.textContent = value;
+        return item;
+      });
+      element.replaceChildren(...items);
+    }
+
+    function render() {
+      const s = session;
+      const game = s?.game;
+      const ready = !!uid && connected && !busy;
+      const host = s?.role === "host";
+      const player = s?.role === "player";
+      const winner = game ? s.wins?.[game.round] : null;
+
+      $("connection").textContent = !uid ? "" : connected ? "● База на связи" : "○ Нет связи с базой";
+      $("lobby").hidden = !!s;
+      $("host").hidden = !host;
+      $("player").hidden = !player;
+      $("menu").hidden = !s;
+      $("menu").disabled = busy;
+      $("win-menu").disabled = busy;
+      $("create").disabled = !ready;
+      $("resume").disabled = !ready;
+      $("join").disabled = !ready;
+      $("host-win").hidden = !host || !winner;
+
+      if (host) {
+        const count = game ? game.order.length - 1 : 0;
+        const current = game?.current !== undefined && game.current !== "-" ? numberOf(game.current) : 0;
+        const atLimit = !!game && count >= (game.round === "1" ? 23 : 24);
+        $("room-code").textContent = s.code;
+        $("host-round").textContent = game ? `Раунд ${game.round} из 3 · Цель: ${GOALS[game.round]}` : "Загрузка комнаты…";
+        $("draw-count").textContent = game ? `Вытянуто: ${count} из 24` : "";
+        $("card-number").hidden = !current;
+        $("card-number").textContent = current ? `№ ${current}` : "";
+        $("prompt").textContent = current ? prompts[current - 1] :
+          "Сообщите код игрокам. Когда все войдут, вытяните первую карточку.";
+        $("draw").disabled = !ready || !game || !s.wins || !!winner || atLimit;
+        $("draw").textContent = count ? "Следующая карточка" : "Вытянуть карточку";
+        $("host-hint").textContent = winner ? "" : atLimit && game.round === "1"
+          ? "Одна карточка оставлена на второй раунд. Дождитесь заявки на бинго."
+          : atLimit ? "Колода закончилась. Дождитесь заявки на бинго."
+          : "Читайте вслух и номер, и ситуацию.";
+        $("history-title").textContent = `История: ${count}`;
+        fillList($("history"), game ? [...game.order.slice(1)].map(cell => {
+          const n = numberOf(cell);
+          return `№ ${n}. ${prompts[n - 1]}`;
+        }) : []);
+        const names = Object.values(s.roster ?? {});
+        $("roster-title").textContent = `Участники: ${names.length}`;
+        fillList($("roster"), names);
+        if (winner) {
+          $("medal-title").textContent = `Бинго! Победитель раунда ${game.round}`;
+          $("medal-name").textContent = winner;
+          $("medal-end").hidden = game.round !== "3";
+          $("next").hidden = game.round === "3";
+          $("next").disabled = !ready;
+        }
+      }
+
+      if (player) {
+        $("player-round").textContent = game ? `Раунд ${game.round} из 3 · ${GOALS[game.round]}` : "Загрузка поля…";
+        $("player-winner").hidden = !winner;
+        $("player-winner").textContent = winner
+          ? `Бинго! Победитель раунда ${game.round}: ${winner}${game.round === "3" ? ". Игра завершена." : ""}`
+          : "";
+
+        const claim = getClaim(s);
+        $("bingo").disabled = !ready || !claim;
+        for (const [cell, button] of s.buttons) {
+          const drawn = !!game?.order.includes(cell);
+          const marked = !!game && markedAt(s.marks, cell, game.round);
+          const current = game?.current === cell;
+          button.classList.toggle("drawn", drawn);
+          button.classList.toggle("marked", marked);
+          button.classList.toggle("current", current);
+          button.disabled = !ready || !drawn || !s.marks || !s.wins || !!winner;
+          button.setAttribute("aria-pressed", String(marked));
+          if (current) button.setAttribute("aria-current", "true");
+          else button.removeAttribute("aria-current");
+        }
+
+        if (!game || !s.marks || !s.wins) {
+          $("player-status").textContent = "Загрузка состояния игры…";
+        } else {
+          const score = tally(s, game.round);
+          const progress = game.round === "3" ? `Отмечено: ${score.numbers} из 24.` : `Полных линий: ${score.lines}.`;
+          const goalMet = meets(game.round, score);
+          let extra = "";
+          if (!winner && claim) extra = " Можно заявить бинго.";
+          else if (!winner && game.round === "3" && game.before.length === 25) {
+            extra = goalMet
+              ? " Снимите и снова поставьте одну отметку в этом раунде."
+              : " Поставьте недостающие отметки в этом раунде.";
+          } else if (!winner && goalMet) {
+            extra = " Отметьте число, вытянутое после начала этого раунда.";
+          }
+          $("player-status").textContent = progress + extra;
+        }
+      }
+
+      if (winner && !s.celebrated.has(game.round)) {
+        s.celebrated.add(game.round);
+        celebrate();
+      }
+    }
+
+    $("play").addEventListener("click", () => {
+      $("cover").hidden = true;
+      $("app").hidden = false;
+      $("lobby-title").focus();
+      boot();
     });
-  });
-
-  $("resume").addEventListener("click", () => action("Не удалось вернуться в комнату", async () => {
-    const saved = readSession();
-    if (!saved) return;
-    const user = await ensureAuth();
-    if (user.uid !== saved.uid) {
-      throw localError("bingo/profile-changed", "Анонимный профиль изменился. Для возврата нужен исходный профиль браузера.");
-    }
-    const suffix = saved.role === "host" ? "host" : `players/${user.uid}`;
-    const snapshot = await sdk.get(dbRef(`rooms/${saved.code}/${suffix}`));
-    if (!snapshot.exists() || (saved.role === "host" && snapshot.val() !== user.uid)) {
-      throw localError("bingo/membership-not-found", "Сохранённое членство в комнате не найдено.");
-    }
-    openRoom(saved);
-  }));
-
-  $("copy").addEventListener("click", () => action("Не удалось скопировать код", async () => {
-    if (!room || room.role !== "host") return;
-    if (!navigator.clipboard) {
-      throw localError("bingo/clipboard-unavailable", "Выделите и скопируйте код рядом с кнопкой.");
-    }
-    await navigator.clipboard.writeText(room.code);
-    $("copy").textContent = "Скопировано";
-    setTimeout(() => { $("copy").textContent = "Скопировать код"; }, 1500);
-  }));
-
-  function bothDecks(game = state.game) {
-    return game ? game.first + game.second : "";
-  }
-
-  function isPlaying() {
-    const game = state.game, wins = state.wins || {};
-    return Boolean(ready.size === 3 && !failedRead &&
-      ((game?.round === 1 && !wins.one) || (game?.round === 2 && !wins.two)));
-  }
-
-  function currentCard(game) {
-    if (!game || game.last === "-" || (game.round === 2 && !game.second)) return "";
-    return game.last;
-  }
-
-  async function changeGame(transform) {
-    if (room?.role !== "host" || ready.size !== 3 || failedRead) return;
-    const result = await sdk.runTransaction(dbRef(pathOf("game")), transform, { applyLocally: false });
-    if (!result.committed) {
-      throw localError("bingo/state-changed", "Состояние игры уже изменилось. Сверьтесь с экраном.");
-    }
-  }
-
-  $("start").addEventListener("click", () => action("Не удалось начать игру", async () => {
-    if (!state.roster || state.game) return;
-    await changeGame(current => current === null
-      ? { round: 1, index: 0, first: "", second: "", last: "-" }
-      : undefined);
-  }));
-
-  $("draw").addEventListener("click", () => action("Не удалось вытянуть карточку", async () => {
-    if (!isPlaying()) return;
-    const expectedRound = state.game.round;
-    await changeGame(current => {
-      if (!current || current.round !== expectedRound) return;
-      const used = bothDecks(current);
-      const remaining = [...ids].filter(id => !used.includes(id));
-      if (!remaining.length) return;
-      const id = remaining[randomBelow(remaining.length)];
-      const field = current.round === 1 ? "first" : "second";
-      return { ...current, index: current.index + 1, last: id, [field]: current[field] + id };
+    $("retry").addEventListener("click", boot);
+    $("menu").addEventListener("click", leaveRoom);
+    $("win-menu").addEventListener("click", leaveRoom);
+    $("create").addEventListener("click", createRoom);
+    $("resume-form").addEventListener("submit", event => {
+      event.preventDefault();
+      resumeHost();
     });
-  }));
-
-  $("next").addEventListener("click", () => action("Не удалось начать второй раунд", async () => {
-    if (!state.wins?.one || state.game?.round !== 1) return;
-    await changeGame(current => current?.round === 1 ? { ...current, round: 2 } : undefined);
-  }));
-
-  function isMarked(id, marks, round = state.game?.round) {
-    const cell = marks?.[id];
-    return round === 2 && typeof cell?.r2 === "boolean" ? cell.r2 : cell?.r1 === true;
-  }
-
-  function countLines(marks, round) {
-    if (boardIds.length !== 25) return 0;
-    return linePatterns.filter(line => line.every(index =>
-      boardIds[index] === "*" || isMarked(boardIds[index], marks, round)
-    )).length;
-  }
-
-  function secondRoundGate() {
-    const game = state.game;
-    const marks = state.player?.marks;
-    if (game?.round !== 2) return { kind: "none", proof: "-" };
-    if (game.first.length === ids.length) {
-      return { kind: "fallback", proof: [...game.first].find(id => typeof marks?.[id]?.r2 === "boolean") };
-    }
-    if (countLines(marks, 1) >= 3) {
-      return { kind: "new", proof: [...game.second].find(id => typeof marks?.[id]?.r2 === "boolean") };
-    }
-    return { kind: "none", proof: "-" };
-  }
-
-  function makeBoard(layout) {
-    if (boardLayout === layout) return;
-    boardLayout = layout;
-    boardIds = [...layout];
-    boardIds.splice(12, 0, "*");
-    cells.clear();
-    const fragment = document.createDocumentFragment();
-    for (const id of boardIds) {
-      const free = id === "*";
-      const el = document.createElement(free ? "div" : "button");
-      el.className = free ? "cell free marked" : "cell";
-      const face = document.createElement("span");
-      face.className = "face";
-      const text = document.createElement("span");
-      const tag = document.createElement("small");
-      text.textContent = free ? "Свободный центр" : promptOf(id);
-      tag.textContent = free ? "✓ Всегда засчитан" : "";
-      face.append(text, tag);
-      el.append(face);
-      if (!free) {
-        el.type = "button";
-        el.addEventListener("click", () => toggleCell(id, face));
-        cells.set(id, { el, tag });
-      }
-      fragment.append(el);
-    }
-    $("board").replaceChildren(fragment);
-  }
-
-  function canMark(id) {
-    return room?.role === "player" && !pending && isPlaying() && bothDecks().includes(id);
-  }
-
-  function toggleCell(id, face) {
-    if (!canMark(id)) return;
-    action("Не удалось изменить отметку", async () => {
-      const round = state.game.round;
-      const next = !isMarked(id, state.player?.marks, round);
-      if (!motionOff.matches && typeof face.animate === "function") {
-        face.animate([
-          { transform: "rotateY(0deg)", offset: 0 },
-          { transform: "rotateY(84deg)", opacity: .4, offset: .47 },
-          { transform: "rotateY(-84deg)", opacity: .4, offset: .53 },
-          { transform: "rotateY(0deg)", offset: 1 }
-        ], { duration: 340, easing: "ease-in-out" });
-      }
-      await sdk.set(dbRef(pathOf(`players/${room.uid}/marks/${id}/r${round}`)), next);
+    $("join-form").addEventListener("submit", event => {
+      event.preventDefault();
+      joinPlayer();
     });
-  }
-
-  $("bingo").addEventListener("click", () => action("Победная заявка не принята", async () => {
-    if (room?.role !== "player" || !isPlaying()) return;
-    const game = state.game;
-    const player = state.player;
-    const target = game.round === 1 ? 1 : 3;
-    const gate = secondRoundGate();
-    if (!player || countLines(player.marks, game.round) < target || !gate.proof) return;
-    const claim = { uid: room.uid, nick: player.nick, proof: gate.proof };
-    const result = await sdk.runTransaction(
-      dbRef(pathOf(`wins/${game.round === 1 ? "one" : "two"}`)),
-      current => current === null ? claim : undefined,
-      { applyLocally: false }
-    );
-    if (!result.committed) {
-      throw localError("bingo/winner-already-recorded", "Победитель этого раунда уже записан.");
-    }
-  }));
-
-  function confetti() {
-    clearTimeout(confettiTimer);
-    $("confetti").replaceChildren();
-    if (motionOff.matches) return;
-    const colors = ["#ffe299", "#9af3cd", "#ffa9ad", "#9ed8ff", "#fff"];
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < 60; i++) {
-      const el = document.createElement("i");
-      el.style.setProperty("--x", `${Math.random() * 100}%`);
-      el.style.setProperty("--c", colors[i % colors.length]);
-      el.style.setProperty("--t", `${2.2 + Math.random() * 1.7}s`);
-      el.style.setProperty("--d", `${Math.random() * .65}s`);
-      el.style.setProperty("--drift", `${Math.random() * 220 - 110}px`);
-      fragment.append(el);
-    }
-    $("confetti").append(fragment);
-    confettiTimer = setTimeout(() => $("confetti").replaceChildren(), 4850);
-  }
-
-  function renderBanner(game, wins, loaded) {
-    const round = game?.round;
-    const winner = loaded ? (round === 1 ? wins.one : round === 2 ? wins.two : null) : null;
-    const key = winner ? `${round}:${winner.uid}` : "";
-    if (key === visibleWin) return;
-    visibleWin = key;
-    $("banner").hidden = !winner;
-    $("game").classList.toggle("with-banner", Boolean(winner));
-    if (winner) {
-      $("banner").textContent = `Раунд ${round} · Победитель: ${winner.nick}`;
-      confetti();
-    } else {
-      $("banner").textContent = "";
-      clearTimeout(confettiTimer);
-      $("confetti").replaceChildren();
-    }
-  }
-
-  function renderHost(game, wins, loaded) {
-    const people = Object.keys(state.roster || {}).length;
-    const deck = bothDecks(game);
-    const latest = currentCard(game);
-    $("roomCode").textContent = room.code;
-    $("copy").disabled = pending;
-    $("hostKicker").textContent = !loaded ? "Комната" : !game ? `Участников: ${people}` :
-      `Раунд ${game.round} · Вытянуто ${game.index} из ${ids.length}`;
-    $("hostPrompt").textContent = !loaded ? "Загрузка комнаты…" :
-      latest ? promptOf(latest) : !game ? "Собираем участников" :
-      game.round === 2 && game.first.length === ids.length ? "Колода исчерпана" :
-      "Вытяните первую карточку раунда";
-    $("start").hidden = !loaded || Boolean(game);
-    $("start").disabled = pending || !loaded || people === 0;
-    $("draw").hidden = !loaded || !isPlaying() || deck.length >= ids.length;
-    $("draw").disabled = pending;
-    $("next").hidden = !loaded || game?.round !== 1 || !wins.one;
-    $("next").disabled = pending;
-    const winners = [
-      `Раунд 1: ${wins.one?.nick ?? "—"}`,
-      `Раунд 2: ${wins.two?.nick ?? "—"}`
-    ];
-    $("hostWinners").replaceChildren(...winners.map(text => {
-      const li = document.createElement("li");
-      li.textContent = text;
-      return li;
-    }));
-    $("historySummary").textContent = `История колоды: ${deck.length} из ${ids.length}`;
-    if (historyKey !== deck) {
-      historyKey = deck;
-      $("history").replaceChildren(...[...deck].map(id => {
-        const li = document.createElement("li");
-        li.textContent = promptOf(id);
-        return li;
-      }));
-    }
-  }
-
-  function renderPlayer(game, wins, loaded) {
-    const player = state.player;
-    $("bingo").disabled = true;
-    if (!loaded || !player) {
-      $("playerTip").textContent = "Загружаем Вашу карточку…";
-      return;
-    }
-    makeBoard(player.layout);
-    const deck = bothDecks(game);
-    const latest = currentCard(game);
-    const active = isPlaying();
-    const count = countLines(player.marks, game?.round);
-    const target = game?.round === 2 ? 3 : 1;
-    const gate = secondRoundGate();
-    $("bingo").disabled = pending || !active || count < target || !gate.proof;
-
-    for (const [id, { el, tag }] of cells) {
-      const marked = isMarked(id, player.marks);
-      const drawn = deck.includes(id);
-      const recent = latest === id;
-      el.classList.toggle("drawn", drawn);
-      el.classList.toggle("marked", marked);
-      el.classList.toggle("recent", recent);
-      el.classList.toggle("pulse", recent && !marked && active);
-      el.setAttribute("aria-pressed", String(marked));
-      el.setAttribute("aria-disabled", String(!canMark(id)));
-      tag.textContent = marked ? "✓ Уже отмечено" : recent ? "✦ Выпала сейчас" :
-        drawn ? "Можно отметить" : "Ещё не выпала";
-    }
-
-    let tip;
-    if (!game) {
-      tip = "Дождитесь старта. После вытягивания нужная клетка подсветится — нажмите её, чтобы поставить отметку.";
-    } else if (wins.two) {
-      tip = "Матч завершён. Карточка и отметки сохранены.";
-    } else if (game.round === 1 && wins.one) {
-      tip = "Первый раунд завершён. Дождитесь, пока ведущий начнёт следующий.";
-    } else {
-      tip = `Полных линий: ${count}. Для победы нужно: ${target}. ` +
-        "Нажимайте на выпавшие клетки, чтобы поставить или снять отметку. Центр всегда засчитан.";
-      if (gate.kind === "new" && !gate.proof) {
-        tip += " К началу второго раунда у Вас уже было не меньше трёх линий. Дождитесь новой ситуации второго раунда и вручную отметьте её.";
-      } else if (gate.kind === "fallback" && !gate.proof) {
-        tip += " К началу второго раунда колода уже закончилась. Снимите или поставьте отметку на любой ранее выпавшей клетке. Перед заявкой проверьте, что у Вас по-прежнему не меньше трёх линий.";
-      }
-    }
-    $("playerTip").textContent = tip;
-  }
-
-  function renderGame() {
-    if (!room || screen !== "game") return;
-    const game = state.game, wins = state.wins || {};
-    const loaded = ready.size === 3 && !failedRead;
-    $("gameIdentity").textContent = room.role === "host" ? "Экран ведущего" :
-      state.player ? `Участник · ${state.player.nick}` : "Участник";
-    $("gameStatus").textContent = failedRead ? "Данные комнаты недоступны." :
-      !loaded ? "Подключаемся к комнате…" :
-      !game ? "Ожидание старта" :
-      wins.two ? "Матч завершён" :
-      game.round === 1 && wins.one ? "Раунд 1 завершён · ожидание раунда 2" :
-      `Раунд ${game.round}`;
-    renderBanner(game, wins, loaded);
-    if (room.role === "host") renderHost(game, wins, loaded);
-    else renderPlayer(game, wins, loaded);
-  }
+    $("draw").addEventListener("click", drawCard);
+    $("next").addEventListener("click", nextRound);
+    $("bingo").addEventListener("click", claimWin);
   </script>
 </body>
 </html>
