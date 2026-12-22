@@ -1,294 +1,387 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#641e35">
+  <meta name="theme-color" content="#153c37">
   <title>Учительское бинго</title>
   <style>
     :root {
       color-scheme: light;
-      --wine: #641e35;
-      --dark: #3e1523;
-      --cream: #fff8e9;
-      --paper: #fffdf7;
-      --gold: #a16d24;
-      --line: #d5b991;
-      --muted: #634c50;
-      --green: #285b41;
+      --ink: #192d34;
+      --muted: #455d65;
+      --paper: #fffdf5;
+      --ice: #e7f2f7;
+      --chalk: #fff8db;
+      --board: #153c37;
+      --pine: #0c594a;
+      --pine-hover: #08443a;
+      --line: #b8ccd0;
+      --gold: #ffda88;
+      --red: #8c272c;
+      --shadow: 0 12px 34px #23434b1c;
+      font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-    * { box-sizing: border-box; }
+
+    *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
+
     body {
       margin: 0;
-      background: repeating-linear-gradient(
-        0deg, #f8eedc 0, #f8eedc 31px, #f0e2cc 31px, #f0e2cc 32px
-      );
-      color: var(--dark);
-      font: 1rem/1.5 system-ui, sans-serif;
-      overflow-wrap: anywhere;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 92% 2%, #ffdf9ca8, transparent 28rem),
+        radial-gradient(circle, #fff 1.5px, transparent 2px) 12px 12px / 28px 28px,
+        linear-gradient(165deg, #d8edf5, #f9faf3 68%, #e6f1ef);
+      min-height: 100vh;
     }
-    main { max-width: 73rem; margin: auto; padding: .8rem .75rem 3rem; }
-    header {
-      background: var(--wine);
-      color: var(--cream);
-      border: 2px solid #e4be76;
-      border-radius: 1rem;
-      padding: 1.1rem clamp(1rem, 4vw, 2.1rem);
-      box-shadow: 0 .25rem 0 #431326;
+
+    main {
+      width: min(65rem, 100%);
+      margin-inline: auto;
+      padding: .8rem;
     }
-    header p { margin: 0; }
-    h1, h2, h3, summary { font-family: Georgia, serif; }
-    h1 { font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.08; margin: .35rem 0; }
-    h2 { margin: 0 0 .65rem; line-height: 1.2; }
-    h3 { margin: .85rem 0 .3rem; }
-    .eyebrow { color: #f8d696; font-weight: 700; letter-spacing: .12em; font-size: .8rem; }
-    .panel {
-      margin-top: .95rem;
-      padding: clamp(.8rem, 3vw, 1.3rem);
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: .85rem;
-      box-shadow: 0 .15rem 0 #d6bb9c;
-    }
-    .columns { display: grid; gap: 0 1rem; }
-    @media (min-width: 48rem) {
-      .columns { grid-template-columns: 1fr 1fr; align-items: start; }
-    }
-    p { margin: .45rem 0; }
-    .muted { color: var(--muted); }
-    .small { font-size: .9rem; }
-    label { display: block; font-weight: 700; margin: .65rem 0 .2rem; }
-    input {
-      background: white;
-      color: var(--dark);
-      border: 1px solid #977774;
-      border-radius: .5rem;
-      min-width: 0;
-      min-height: 2.85rem;
-      padding: .55rem .65rem;
+
+    h1, h2, h3, p { margin-block: 0 .6rem; }
+    h2 { font-size: 1.25rem; line-height: 1.25; }
+    h3 { font-size: 1.05rem; }
+
+    button, input {
       font: inherit;
-      width: 100%;
+      min-height: 2.85rem;
     }
-    #codeInput { text-transform: uppercase; letter-spacing: .08em; }
-    .actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; }
+
     button {
-      border: 1px solid transparent;
-      border-radius: .6rem;
-      background: var(--wine);
-      color: var(--cream);
-      min-height: 2.85rem;
       padding: .55rem .9rem;
+      border: 2px solid transparent;
+      border-radius: .75rem;
+      background: var(--pine);
+      color: white;
+      font-weight: 750;
       cursor: pointer;
-      font: inherit;
-      font-weight: 700;
     }
-    button.secondary { color: var(--wine); background: #f7ead5; border-color: #c5a684; }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    :focus-visible { outline: 3px solid #99631d; outline-offset: 3px; }
-    .status { min-height: 1.5rem; }
-    #connection { font-weight: 700; }
-    #notice:not(:empty) {
-      border-left: .3rem solid var(--gold);
-      padding: .45rem .7rem;
-      background: var(--cream);
+
+    button:hover:not(:disabled) { background: var(--pine-hover); }
+    button:disabled { background: #e2e9e8; color: #46585e; cursor: default; }
+    button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid #265dc1;
+      outline-offset: 3px;
     }
+
+    button.secondary {
+      background: #eef6f6;
+      color: #173e39;
+      border-color: #a8c1be;
+    }
+
+    button.secondary:hover:not(:disabled) { background: #dbece9; }
+
+    .start {
+      min-height: calc(100vh - 1.6rem);
+      min-height: calc(100svh - 1.6rem);
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .chalkboard {
+      width: min(100%, 51rem);
+      padding: clamp(2rem, 12vw, 6rem) 1rem;
+      border: .48rem solid #af7848;
+      border-radius: 1.1rem;
+      background:
+        radial-gradient(ellipse at 70% 0%, #ffffff20, transparent 70%),
+        var(--board);
+      box-shadow: 0 .5rem 0 #765331, 0 1.2rem 2.6rem #1e464e3d;
+      color: var(--chalk);
+    }
+
+    .chalkboard h1 {
+      font-size: clamp(2.1rem, 8vw, 5.2rem);
+      line-height: 1.03;
+      margin: .5rem auto 1.45rem;
+      text-wrap: balance;
+      letter-spacing: -.04em;
+    }
+
+    .snow {
+      color: var(--gold);
+      font-size: 1.5rem;
+      letter-spacing: .45em;
+    }
+
+    .play-button {
+      background: var(--gold);
+      color: #2b3529;
+      min-width: 10rem;
+      font-size: 1.22rem;
+    }
+
+    .play-button:hover:not(:disabled) { background: #ffe8b2; }
+
+    .panel {
+      margin-block: .75rem;
+      padding: clamp(.85rem, 3vw, 1.3rem);
+      border: 1px solid #adc6cb;
+      border-radius: 1rem;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .notebook {
+      background:
+        repeating-linear-gradient(transparent 0 1.7rem, #bfd8e840 1.7rem 1.75rem),
+        var(--paper);
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: .925rem; }
+
+    .toolbar, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .55rem;
+    }
+
+    .toolbar { justify-content: space-between; }
+
     .code {
       display: inline-block;
-      background: #f7ead5;
-      border: 1px dashed var(--gold);
-      border-radius: .35rem;
-      padding: .2rem .45rem;
-      font: 700 clamp(.92rem, 4vw, 1.3rem)/1.4 ui-monospace, monospace;
-      letter-spacing: .065em;
+      max-width: 100%;
+      padding: .22rem .48rem;
+      border-radius: .38rem;
+      background: var(--ice);
+      color: #183c49;
+      font: 750 .98rem/1.5 ui-monospace, Consolas, monospace;
+      letter-spacing: .05em;
+      overflow-wrap: anywhere;
+      user-select: all;
     }
-    .draw {
-      margin: .6rem 0;
-      background: var(--cream);
-      border-left: .3rem solid var(--gold);
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-block: .6rem .2rem;
+    }
+
+    input {
+      display: block;
+      width: min(100%, 29rem);
+      padding: .55rem .65rem;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #728f96;
+      border-radius: .55rem;
+    }
+
+    #roomInput { text-transform: uppercase; }
+    #entry .actions { margin-top: .85rem; }
+
+    .error {
+      margin: .7rem 0;
       padding: .7rem .8rem;
+      border-left: 4px solid var(--red);
+      border-radius: .4rem;
+      background: #fff0ee;
+      color: #641e22;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .prompt {
+      margin-top: .6rem;
+      padding: .85rem 1rem;
+      border-radius: .65rem;
+      background: var(--board);
+      color: var(--chalk);
+      font-size: clamp(1.04rem, 3vw, 1.35rem);
       font-weight: 700;
     }
-    summary { padding: .5rem 0; min-height: 2.75rem; font-weight: 700; cursor: pointer; }
-    ul, ol { margin: .25rem 0 .7rem; padding-left: 1.45rem; }
-    li + li { margin-top: .25rem; }
-    #winnerBanner {
-      position: sticky;
-      top: .4rem;
-      z-index: 2;
-      margin-top: 1rem;
-      background: var(--wine);
-      color: var(--cream);
-      border: 2px solid #e4be76;
-      border-radius: .85rem;
-      box-shadow: 0 .35rem 1.1rem #3e152348;
-      padding: .8rem 1rem;
-      font: 700 clamp(1.15rem, 4vw, 1.65rem)/1.25 Georgia, serif;
-    }
-    #winnerBanner.enter { animation: banner-in .5s cubic-bezier(.2,.8,.3,1.15) both; }
-    @keyframes banner-in {
-      from { opacity: 0; transform: translateY(-1.4rem) scale(.94); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .board-scroll {
-      overflow-x: auto;
-      padding: .35rem .3rem .65rem;
-      border-radius: .4rem;
-    }
-    .board {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: .42rem;
-      min-width: 41rem;
-    }
-    .cell {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: .4rem;
-      min-height: 7rem;
-      padding: .5rem;
-      text-align: left;
-      font-size: .91rem;
-      line-height: 1.35;
-      font-weight: 500;
-      background: #fff8e9;
-      border: 1px solid #b5997a;
-      color: var(--dark);
-      border-radius: .5rem;
+
+    .winner {
+      margin-block: .8rem;
+      padding: 1rem;
+      border: 2px solid #a16d20;
+      border-radius: .9rem;
+      background: #ffe4a3;
+      color: #422b12;
+      font-weight: 800;
+      font-size: clamp(1.1rem, 4vw, 1.6rem);
+      text-align: center;
       overflow-wrap: anywhere;
     }
-    .cell[data-available="no"] {
-      background: #f3ece1;
-      color: #59494c;
+
+    .winner.appear { animation: winner-in .52s cubic-bezier(.2, .8, .25, 1.18); }
+
+    @keyframes winner-in {
+      from { opacity: 0; transform: translateY(-.6rem) scale(.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .cell[aria-disabled="true"] { cursor: default; }
-    .cell[aria-pressed="true"], .cell.free {
-      background: #e5efdf;
-      color: #183d2c;
-      border-color: var(--green);
-      box-shadow: inset 0 0 0 1px var(--green);
+
+    .layout {
+      display: grid;
+      gap: .75rem;
+      align-items: start;
     }
-    .cell.free { justify-content: center; text-align: center; font-weight: 700; }
-    .tag { font-size: .76rem; font-weight: 800; }
-    @media (min-width: 45rem) { .scroll-hint { display: none; } }
+
+    .layout > .panel { margin: 0; min-width: 0; }
+
+    .card {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(.22rem, 1.1vw, .48rem);
+      perspective: 600px;
+      margin-block: .7rem;
+    }
+
+    .cell {
+      display: grid;
+      place-content: center;
+      gap: .05rem;
+      padding: .14rem;
+      min-height: 3.05rem;
+      min-width: 0;
+      aspect-ratio: 1.16;
+      border: 1px solid #60938e;
+      border-radius: .55rem;
+      background: #edf8f5;
+      color: #143e36;
+      text-align: center;
+      transform-style: preserve-3d;
+      line-height: 1.1;
+    }
+
+    button.cell:hover:not(:disabled) { background: #d1eee5; color: #10362f; }
+
+    button.cell:disabled {
+      background: #e7edf0;
+      color: #415560;
+      border-color: #a9bdc5;
+    }
+
+    button.cell.marked,
+    button.cell.marked:disabled,
+    button.cell.marked:hover:not(:disabled) {
+      background: #16624e;
+      color: white;
+      border-color: #074b3a;
+    }
+
+    .cell-number { font-size: clamp(1.03rem, 4vw, 1.5rem); font-weight: 800; }
+    .cell-symbol { font-size: .78rem; }
+    .free { background: #ffebbd; color: #533510; border-color: #ad8038; }
+    #bingo { min-width: 8.5rem; }
+
+    details { margin-top: .75rem; }
+    summary { cursor: pointer; font-weight: 750; }
+    ol, ul { padding-inline-start: 1.65rem; margin-block: .35rem .7rem; }
+    li { margin-bottom: .35rem; }
+    .scroll-list { max-height: 21rem; overflow: auto; }
+
+    @media (min-width: 51rem) {
+      main { padding: 1.1rem; }
+      .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      #winnerBanner.enter { animation: none; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <p class="eyebrow">ИГРА ДЛЯ КОЛЛЕГ</p>
-      <h1>Учительское бинго</h1>
-      <p>Два раунда, одна колода и знакомые школьные ситуации.</p>
-    </header>
+    <section id="startScreen" class="start" aria-labelledby="startTitle">
+      <div class="chalkboard">
+        <div class="snow" aria-hidden="true">❄ ✦ ❄</div>
+        <h1 id="startTitle">Учительское бинго</h1>
+        <button id="openGame" class="play-button" type="button">Играть</button>
+      </div>
+    </section>
 
-    <p id="connection" class="status muted" role="status">Подключение к Firebase…</p>
-    <p id="notice" role="status"></p>
-    <noscript>Для игры нужен включённый JavaScript.</noscript>
-
-    <section id="entry" class="panel" aria-labelledby="entryTitle">
-      <h2 id="entryTitle">Вход в игру</h2>
-      <form id="entryForm" autocomplete="off">
-        <label for="nickInput">Никнейм — без настоящего имени</label>
-        <input id="nickInput" type="text" maxlength="24" placeholder="Например, Мелок">
-        <label for="codeInput">Код комнаты</label>
-        <input id="codeInput" type="text" maxlength="16" spellcheck="false"
-               autocapitalize="characters" aria-describedby="codeHint">
-        <p id="codeHint" class="muted small">
-          Для новой комнаты код не нужен. Для возвращения достаточно кода в том же профиле браузера.
-        </p>
+    <section id="entry" class="panel notebook" aria-labelledby="entryTitle" hidden>
+      <h2 id="entryTitle" tabindex="-1">Создать комнату или войти</h2>
+      <p class="muted">Используйте только игровой ник, без ФИО, электронной почты и телефона.</p>
+      <p id="sdkStatus" class="small muted"></p>
+      <p id="authStatus" role="status"></p>
+      <p id="entryConnection" class="small muted"></p>
+      <p id="entryError" class="error" role="alert" hidden></p>
+      <button id="retryAuth" type="button" hidden>Повторить подключение</button>
+      <form id="entryForm">
+        <label for="nick">Игровой ник</label>
+        <input id="nick" type="text" maxlength="24" autocomplete="off" placeholder="Например, Меловая Снежинка">
+        <label for="roomInput">Код комнаты для входа</label>
+        <input id="roomInput" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="16 латинских букв и цифр" aria-describedby="rejoinHelp">
+        <p id="rejoinHelp" class="small muted">Для повторного входа в ту же комнату в том же профиле браузера достаточно кода.</p>
         <div class="actions">
-          <button id="joinButton" type="submit" disabled>Войти / вернуться</button>
-          <button id="createButton" type="button" class="secondary" disabled>Создать комнату</button>
+          <button id="join" type="submit" disabled>Войти по коду</button>
+          <button id="create" type="button" class="secondary" disabled>Создать комнату</button>
         </div>
       </form>
     </section>
 
-    <div id="game" hidden>
-      <div id="winnerBanner" role="status" aria-live="polite" hidden></div>
-
-      <section class="panel" aria-labelledby="roomTitle">
-        <h2 id="roomTitle">Комната <span id="roomCode" class="code"></span></h2>
-        <p id="phase" aria-live="polite"></p>
-        <p id="identity" class="muted"></p>
-        <label for="inviteLink">Ссылка для участников</label>
-        <input id="inviteLink" type="url" readonly>
-        <div class="actions">
-          <button id="copyButton" type="button" class="secondary">Скопировать ссылку</button>
-          <button id="leaveButton" type="button" class="secondary">К экрану входа</button>
+    <section id="game" aria-labelledby="gameTitle" hidden>
+      <header class="panel">
+        <div class="toolbar">
+          <h2 id="gameTitle" tabindex="-1">Учительское бинго</h2>
+          <button id="exit" type="button" class="secondary">К экрану входа</button>
         </div>
-        <form id="renameForm" hidden>
-          <label for="renameInput">Изменить никнейм до начала игры</label>
-          <input id="renameInput" type="text" maxlength="24" autocomplete="off">
+        <p>Код комнаты: <code id="roomCode" class="code"></code></p>
+        <p id="roomInfo" class="small muted"></p>
+        <p id="gameConnection" class="small muted"></p>
+        <p id="gameError" class="error" role="alert" hidden></p>
+      </header>
+
+      <div id="winnerBanner" class="winner" role="status" aria-atomic="true" hidden></div>
+
+      <section class="panel" aria-labelledby="roundTitle">
+        <h2 id="roundTitle"></h2>
+        <p id="roundInfo"></p>
+        <div id="hostControls" hidden>
+          <h3>Панель ведущего</h3>
           <div class="actions">
-            <button id="renameButton" type="submit" class="secondary">Сохранить никнейм</button>
+            <button id="startRound" type="button">Начать первый раунд</button>
+            <button id="draw" type="button">Вытянуть следующую ситуацию</button>
+            <button id="nextRound" type="button">Следующий раунд</button>
           </div>
-        </form>
+        </div>
+        <p id="currentPrompt" class="prompt" aria-live="polite" aria-atomic="true"></p>
       </section>
 
-      <div class="columns">
-        <section class="panel" aria-labelledby="drawTitle">
-          <h2 id="drawTitle">Розыгрыш</h2>
-          <p id="drawCount" class="muted"></p>
-          <p id="currentDraw" class="draw" aria-live="polite"></p>
-          <div class="actions">
-            <button id="startButton" type="button" hidden>Начать раунд 1</button>
-            <button id="drawButton" type="button" hidden>Вытянуть ситуацию</button>
-            <button id="nextButton" type="button" hidden>Следующий раунд</button>
-          </div>
+      <div class="layout">
+        <section class="panel notebook" aria-labelledby="cardTitle">
+          <h2 id="cardTitle">Моя карточка</h2>
+          <p class="small muted">Найдите фразу в подписях под карточкой, затем нажмите её номер на поле. Повторное нажатие снимает отметку. Центр свободный и уже засчитан.</p>
+          <div id="card" class="card" aria-label="Поле бинго: пять рядов по пять клеток"></div>
+          <p id="lineCount"></p>
+          <button id="bingo" type="button" disabled>Бинго!</button>
+          <p id="bingoHint" class="small muted"></p>
           <details>
-            <summary>История розыгрыша</summary>
-            <p id="historyEmpty" class="muted">Пока ничего не вытянули.</p>
-            <ol id="historyList"></ol>
+            <summary>Подписи к клеткам по номерам</summary>
+            <ol id="keyList" class="scroll-list" tabindex="0" aria-label="Подписи к клеткам"></ol>
           </details>
         </section>
 
-        <section class="panel" aria-labelledby="playersTitle">
-          <h2 id="playersTitle">Участники и победители</h2>
-          <ul id="playersList"></ul>
-          <p id="nicknameNote" class="muted small" hidden>
-            Одинаковые никнеймы различаются по номерам в скобках.
-          </p>
-          <h3>Победители</h3>
-          <ul>
-            <li id="winner1">Раунд 1: —</li>
-            <li id="winner2">Раунд 2: —</li>
-          </ul>
+        <section class="panel" aria-labelledby="historyTitle">
+          <h2 id="historyTitle">История вытягиваний</h2>
+          <p id="historyEmpty" class="muted">Ситуаций пока нет.</p>
+          <ol id="history" class="scroll-list" tabindex="0" aria-label="Ситуации в порядке вытягивания" hidden></ol>
+          <h3>Победители раундов</h3>
+          <ul id="winners"></ul>
         </section>
       </div>
+    </section>
 
-      <section class="panel" aria-labelledby="boardTitle">
-        <h2 id="boardTitle">Моя карточка</h2>
-        <p id="goal" aria-live="polite"></p>
-        <p class="muted small">Отметки ставятся вручную. Свободный центр уже засчитан.</p>
-        <p id="scrollHint" class="muted small scroll-hint">
-          На узком экране карточку можно прокручивать вбок.
-        </p>
-        <div class="board-scroll" tabindex="0" role="region"
-             aria-label="Карточка бинго: пять строк по пять клеток"
-             aria-describedby="scrollHint">
-          <div id="board" class="board"></div>
-        </div>
-        <div class="actions">
-          <button id="claimButton" type="button" disabled>Заявить «Бинго!»</button>
-        </div>
-      </section>
-    </div>
+    <noscript><p class="panel">Для игры необходимо включить JavaScript в браузере.</p></noscript>
   </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-    import {
-      getDatabase, ref, get, set, update, onValue, runTransaction
-    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
-
     const firebaseConfig = {
-      apiKey: "AIzaSyC_t8mpwoX59OGjEkyEmJNOrMe2EiHSw",
+      apiKey: "AIzaSyC_t8mpwoX59OGjEkyEmJNOrMeHe2EiHSw",
       authDomain: "uchitelskoe-bingo.firebaseapp.com",
       databaseURL: "https://uchitelskoe-bingo-default-rtdb.europe-west1.firebasedatabase.app",
       projectId: "uchitelskoe-bingo",
@@ -297,7 +390,7 @@
       appId: "1:591541289750:web:d5dee0512aaae5babc4637"
     };
 
-    const SITUATIONS = [
+    const PROMPTS = [
       'Пили чай из кружки с надписью про учителей.',
       'Проверяли тетради в выходной — «совсем чуть-чуть».',
       'Сказали: «Сейчас быстренько объясню» — и начали новую тему.',
@@ -325,279 +418,375 @@
     ];
 
     const IDS = 'ABCDEFGHIJKLMNOPQRSTUVWX';
-    const TEXT = Object.fromEntries([...IDS].map((id, i) => [id, SITUATIONS[i]]));
     const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{16}$/;
-    const LINES = [];
-    for (let i = 0; i < 5; i++) {
-      LINES.push(Array.from({ length: 5 }, (_, j) => i * 5 + j));
-      LINES.push(Array.from({ length: 5 }, (_, j) => j * 5 + i));
-    }
-    LINES.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+    const CODE_PATTERN = /^[A-Z0-9]{16}$/;
+    const LINES = [
+      [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14],
+      [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
+      [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22],
+      [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
+      [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]
+    ];
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-    const $ = id => document.getElementById(id);
+    const $ = (id) => document.getElementById(id);
+    const promptFor = (id) => PROMPTS[IDS.indexOf(id)];
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const randomWord = new Uint32Array(1);
 
-    let user = null;
+    let firebase, auth, db, user;
     let connected = false;
-    let pending = false;
-    let code = '';
+    let authenticating = false;
+    let entryBusy = false;
+    let roomBusy = false;
+    let activeCode = '';
     let room = null;
-    let stopWatching = null;
-    let boardOrder = '';
-    let boardButtons = new Map();
-    let bannerKey = '';
+    let unsubscribeRoom = null;
+    let cardLayout = '';
+    let cells = new Map();
+    let displayedDeck = null;
+    let shownWinner = '';
+    let connectionWatching = false;
 
-    const inviteCode = normalizeCode(new URL(location.href).searchParams.get('room') || '');
-    $('codeInput').value = CODE_PATTERN.test(inviteCode) ? inviteCode : '';
-    let resumeOnce = CODE_PATTERN.test(inviteCode);
-
-    function normalizeCode(value) {
-      return value.trim().toUpperCase();
-    }
-
-    function randomIndex(max) {
-      const sample = new Uint32Array(1);
-      const limit = 0x100000000 - (0x100000000 % max);
+    function randomIndex(size) {
+      const ceiling = 0x100000000;
+      const cutoff = ceiling - ceiling % size;
       do {
-        crypto.getRandomValues(sample);
-      } while (sample[0] >= limit);
-      return sample[0] % max;
+        crypto.getRandomValues(randomWord);
+      } while (randomWord[0] >= cutoff);
+      return randomWord[0] % size;
     }
 
-    function makeCode() {
+    function randomCard() {
+      const a = [...IDS];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = randomIndex(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a.join('');
+    }
+
+    function randomCode() {
       return Array.from({ length: 16 }, () =>
         CODE_ALPHABET[randomIndex(CODE_ALPHABET.length)]
       ).join('');
     }
 
-    function makePlayer(nick) {
-      const cards = [...IDS];
-      for (let i = cards.length - 1; i > 0; i--) {
-        const j = randomIndex(i + 1);
-        [cards[i], cards[j]] = [cards[j], cards[i]];
-      }
-      return { nick, board: cards.join('') };
-    }
-
-    function nickFrom(input) {
-      const nick = input.value.trim();
-      if (!nick || nick.length > 24) {
-        notice('Введите никнейм длиной от 1 до 24 символов.');
-        input.focus();
-        return '';
-      }
-      return nick;
-    }
-
-    function roomRef(key, path = '') {
-      return ref(db, `rooms/${key}${path ? '/' + path : ''}`);
-    }
-
-    function notice(text) {
-      $('notice').textContent = text;
-    }
-
-    function errorKey(error) {
-      return `${error?.code || ''} ${error?.message || ''}`
-        .toLowerCase().replace(/[_\s]+/g, '-');
+    function gameError(code, message) {
+      return Object.assign(new Error(message), { code });
     }
 
     function isDenied(error) {
-      return /permission-denied|permission-denial|permission-deny/.test(errorKey(error));
+      return String(error?.code || '').toLowerCase().replaceAll('_', '-').endsWith('permission-denied')
+        || /permission[_ -]denied/i.test(String(error?.message || ''));
     }
 
-    function describe(error, fallback) {
-      const kind = errorKey(error);
-      if (isDenied(error)) {
-        return 'Firebase отклонил запись. Состояние игры могло измениться на другом устройстве. Проверьте экран и повторите действие. Если это новая установка, проверьте публикацию Rules.';
+    function describeError(error) {
+      const code = String(error?.code || '');
+      const message = String(error?.message || error || 'Неизвестная ошибка');
+      let help = '';
+      if (code === 'auth/api-key-not-valid' || code === 'auth/invalid-api-key') {
+        help = 'Сравните apiKey с актуальным веб-конфигом Firebase и проверьте ограничения ключа в Google Cloud Credentials.';
+      } else if (code === 'auth/unauthorized-domain') {
+        help = 'Проверьте домен сайта в Firebase Authentication → Settings → Authorized domains.';
+      } else if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+        help = 'Проверьте, включён ли провайдер Anonymous в Firebase Authentication → Sign-in method.';
+      } else if (isDenied(error)) {
+        help = 'Realtime Database отклонила операцию. Проверьте опубликованные Rules, код комнаты и текущее состояние игры.';
+      } else if (code === 'auth/network-request-failed' || /network|offline|failed to fetch|load failed|disconnected/i.test(code + ' ' + message)) {
+        help = 'Проверьте подключение к интернету и доступность Firebase и его CDN, затем повторите действие.';
       }
-      if (!connected || /network|offline|disconnected|unavailable|timeout/.test(kind)) {
-        return 'Не удалось связаться с Firebase. Проверьте интернет и дождитесь восстановления связи.';
-      }
-      if (kind.includes('operation-not-allowed')) {
-        return 'В Firebase не включён анонимный вход: Authentication → Sign-in method → Anonymous.';
-      }
-      if (kind.includes('too-many-requests')) {
-        return 'Firebase временно ограничил число запросов. Подождите немного и обновите страницу.';
-      }
-      return fallback;
+      return [code, message, help].filter(Boolean).join('\n');
     }
 
-    async function work(task, fallback) {
-      if (!user || !connected || pending) return;
-      pending = true;
-      notice('');
-      render();
+    function showError(id, error, detail = '') {
+      const el = $(id);
+      el.textContent = error ? [detail, describeError(error)].filter(Boolean).join('\n') : '';
+      el.hidden = !error;
+    }
+
+    async function importFirebase(version) {
+      const base = `https://www.gstatic.com/firebasejs/${version}/`;
+      const [appModule, authModule, databaseModule] = await Promise.all([
+        import(`${base}firebase-app.js`),
+        import(`${base}firebase-auth.js`),
+        import(`${base}firebase-database.js`)
+      ]);
+      return { ...appModule, ...authModule, ...databaseModule };
+    }
+
+    async function loadFirebase() {
+      const failures = [];
+      for (const version of ['13.5.1', '12.0.0']) {
+        try {
+          const modules = await importFirebase(version);
+          $('sdkStatus').textContent = version === '13.5.1'
+            ? 'Firebase SDK: 13.5.1.'
+            : 'Firebase SDK: 12.0.0. Загрузка 13.5.1 с CDN не удалась.';
+          return modules;
+        } catch (error) {
+          failures.push(`${version}: ${error.message || error}`);
+        }
+      }
+      throw gameError('sdk/load-failed', `Не удалось загрузить Firebase SDK с официального CDN.\n${failures.join('\n')}`);
+    }
+
+    function savedCode() {
       try {
-        await task();
+        return localStorage.getItem(`teacher-bingo:last-room:${user.uid}`) || '';
+      } catch {
+        return '';
+      }
+    }
+
+    function saveCode(code) {
+      try {
+        localStorage.setItem(`teacher-bingo:last-room:${user.uid}`, code);
+      } catch {
+        // Код всё равно можно ввести вручную.
+      }
+    }
+
+    function updateConnection() {
+      const status = !user ? '' : connected
+        ? 'Realtime Database: есть соединение.'
+        : 'Realtime Database: ожидается соединение…';
+      $('entryConnection').textContent = status;
+      $('gameConnection').textContent = status;
+      $('join').disabled = !user || !connected || entryBusy;
+      $('create').disabled = !user || !connected || entryBusy;
+      renderRoom();
+    }
+
+    async function connect() {
+      if (authenticating) return;
+      authenticating = true;
+      showError('entryError', null);
+      $('retryAuth').hidden = true;
+      $('authStatus').textContent = 'Подключение и анонимный вход…';
+      try {
+        firebase ??= await loadFirebase();
+        if (!auth) {
+          const app = firebase.getApps().length ? firebase.getApp() : firebase.initializeApp(firebaseConfig);
+          auth = firebase.getAuth(app);
+          db = firebase.getDatabase(app);
+        }
+        await auth.authStateReady();
+        const currentUser = auth.currentUser || (await firebase.signInAnonymously(auth)).user;
+        if (!currentUser.isAnonymous) {
+          throw gameError('game/not-anonymous', 'Для игры нужен анонимный сеанс Firebase. Откройте игру в отдельном профиле браузера.');
+        }
+        user = currentUser;
+        $('authStatus').textContent = 'Анонимный вход выполнен.';
+        if (!$('roomInput').value) $('roomInput').value = savedCode();
+        if (!connectionWatching) {
+          firebase.onValue(firebase.ref(db, '.info/connected'), (snapshot) => {
+            connected = snapshot.val() === true;
+            updateConnection();
+          });
+          connectionWatching = true;
+        }
       } catch (error) {
-        console.error(error);
-        notice(describe(error, fallback));
+        $('authStatus').textContent = 'Не удалось подключиться.';
+        showError('entryError', error);
+        $('retryAuth').hidden = false;
       } finally {
-        pending = false;
-        render();
+        authenticating = false;
+        updateConnection();
       }
     }
 
-    async function readMemberRoom(key) {
+    $('openGame').addEventListener('click', () => {
+      $('startScreen').hidden = true;
+      $('entry').hidden = false;
+      $('entryTitle').focus();
+      void connect();
+    });
+
+    $('retryAuth').addEventListener('click', () => {
+      void connect();
+    });
+
+    function roomRef(code, suffix = '') {
+      return firebase.ref(db, `rooms/${code}${suffix ? '/' + suffix : ''}`);
+    }
+
+    function newPlayer() {
+      const nick = $('nick').value.trim();
+      if (!nick || nick.length > 24) {
+        throw gameError('game/nick-required', 'Введите игровой ник длиной от 1 до 24 символов.');
+      }
+      return { nick, card: randomCard() };
+    }
+
+    async function readMembership(code) {
       try {
-        const snapshot = await get(roomRef(key));
-        return snapshot.val();
+        const snapshot = await firebase.get(roomRef(code));
+        const value = snapshot.val();
+        return value?.players?.[user.uid] ? value : null;
       } catch (error) {
         if (isDenied(error)) return null;
         throw error;
       }
     }
 
-    function setUrlRoom(key) {
-      const url = new URL(location.href);
-      if (key) url.searchParams.set('room', key);
-      else url.searchParams.delete('room');
-      history.replaceState(history.state, '', url.href);
-      return url.href;
-    }
-
-    function openRoom(key, initial = null) {
-      stopWatching?.();
-      code = key;
-      room = initial;
-      $('codeInput').value = key;
-      $('renameInput').value = '';
-      $('inviteLink').value = setUrlRoom(key);
-      render();
-
-      stopWatching = onValue(roomRef(key), snapshot => {
-        if (code !== key) return;
+    function openRoom(code, initialRoom = null) {
+      if (unsubscribeRoom) unsubscribeRoom();
+      activeCode = code;
+      room = initialRoom;
+      roomBusy = false;
+      cardLayout = '';
+      cells = new Map();
+      displayedDeck = null;
+      shownWinner = '';
+      $('card').replaceChildren();
+      $('history').replaceChildren();
+      $('winners').replaceChildren();
+      $('winnerBanner').hidden = true;
+      $('roomCode').textContent = code;
+      $('roomInput').value = code;
+      $('entry').hidden = true;
+      $('game').hidden = false;
+      showError('gameError', null);
+      saveCode(code);
+      $('gameTitle').focus();
+      updateConnection();
+      unsubscribeRoom = firebase.onValue(roomRef(code), (snapshot) => {
+        if (activeCode !== code) return;
         room = snapshot.val();
-        if (!room) notice('Комната больше недоступна.');
-        render();
-      }, error => {
-        if (code !== key) return;
-        console.error(error);
+        if (!room?.players?.[user.uid]) {
+          showError('gameError', gameError('game/room-missing', 'Комната больше недоступна.'));
+        }
+        renderRoom();
+      }, (error) => {
+        if (activeCode !== code) return;
         room = null;
-        notice(isDenied(error)
-          ? 'Доступ к комнате потерян. Вернитесь к экрану входа и проверьте код и профиль браузера.'
-          : 'Не удалось получать обновления комнаты. Вернитесь к экрану входа и подключитесь снова.');
-        render();
+        showError('gameError', error, 'Не удалось читать данные комнаты.');
+        renderRoom();
       });
     }
 
-    function leaveRoom() {
-      if (pending) return;
-      stopWatching?.();
-      stopWatching = null;
-      code = '';
+    $('exit').addEventListener('click', () => {
+      if (unsubscribeRoom) unsubscribeRoom();
+      unsubscribeRoom = null;
+      activeCode = '';
       room = null;
-      boardOrder = '';
-      boardButtons.clear();
-      $('board').replaceChildren();
-      hideBanner();
-      setUrlRoom('');
-      notice('Экран входа открыт. В том же профиле браузера можно вернуться на свою карточку.');
-      render();
-    }
+      roomBusy = false;
+      $('game').hidden = true;
+      $('entry').hidden = false;
+      showError('entryError', null);
+      updateConnection();
+      $('entryTitle').focus();
+    });
 
-    function hideBanner() {
-      bannerKey = '';
-      $('winnerBanner').hidden = true;
-      $('winnerBanner').classList.remove('enter');
-      $('winnerBanner').textContent = '';
-    }
-
-    function showBanner(round, winnerId, name) {
-      if (!winnerId) {
-        hideBanner();
-        return;
-      }
-      const key = `${code}/${round}/${winnerId}`;
-      const banner = $('winnerBanner');
-      if (bannerKey !== key) {
-        bannerKey = key;
-        banner.classList.remove('enter');
-        banner.hidden = false;
-        banner.textContent = `Бинго! Раунд ${round} — ${name}!`;
-        void banner.offsetWidth;
-        banner.classList.add('enter');
+    async function entryAction(work, detail) {
+      if (!user || !connected || entryBusy) return;
+      entryBusy = true;
+      showError('entryError', null);
+      updateConnection();
+      try {
+        await work();
+      } catch (error) {
+        showError('entryError', error, isDenied(error) ? detail : '');
+      } finally {
+        entryBusy = false;
+        updateConnection();
       }
     }
 
-    function phaseOf(data) {
-      if (!data?.started) return 'lobby';
-      if (data.winners?.['2']) return 'finished';
-      if (typeof data.round2Start === 'number') return 'round2';
-      if (data.winners?.['1']) return 'pause';
-      return 'round1';
-    }
+    $('create').addEventListener('click', () => {
+      void entryAction(async () => {
+        const me = newPlayer();
+        const code = randomCode();
+        const initialRoom = {
+          host: user.uid,
+          play: { round: 0, deck: '', last: '', startDraw: 0 },
+          players: { [user.uid]: me }
+        };
+        await firebase.set(roomRef(code), initialRoom);
+        openRoom(code, initialRoom);
+      }, 'Комната не создана. Проверьте Rules; повторное нажатие создаст новый случайный код.');
+    });
 
-    function isActive(phase) {
-      return phase === 'round1' || phase === 'round2';
-    }
-
-    function completeLines(player) {
-      if (!player?.board) return 0;
-      const cells = [...player.board];
-      cells.splice(12, 0, null);
-      return LINES.filter(line =>
-        line.every(i => i === 12 || player.marks?.[cells[i]] === true)
-      ).length;
-    }
-
-    function buildBoard(order) {
-      boardOrder = order;
-      boardButtons = new Map();
-      $('board').replaceChildren();
-      if (order.length !== IDS.length || new Set(order).size !== IDS.length ||
-          [...order].some(id => !IDS.includes(id))) return;
-      const cells = [...order];
-      cells.splice(12, 0, null);
-      for (const id of cells) {
-        if (id === null) {
-          const free = document.createElement('div');
-          free.className = 'cell free';
-          free.textContent = 'Свободная клетка · ✓';
-          $('board').append(free);
-          continue;
+    $('entryForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      void entryAction(async () => {
+        const code = $('roomInput').value.trim().toUpperCase();
+        if (!CODE_PATTERN.test(code)) {
+          throw gameError('game/invalid-room-code', 'Введите код из 16 латинских букв и цифр.');
         }
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = 'cell';
-        const text = document.createElement('span');
-        text.textContent = TEXT[id];
-        const tag = document.createElement('span');
-        tag.className = 'tag';
-        tag.setAttribute('aria-hidden', 'true');
-        cell.append(text, tag);
-        cell.addEventListener('click', () => toggleMark(id));
-        $('board').append(cell);
-        boardButtons.set(id, { cell, tag });
-      }
+        const previous = await readMembership(code);
+        if (previous) {
+          openRoom(code, previous);
+          return;
+        }
+        const me = newPlayer();
+        try {
+          await firebase.set(roomRef(code, `players/${user.uid}`), me);
+        } catch (error) {
+          if (isDenied(error)) {
+            const registeredInAnotherTab = await readMembership(code);
+            if (registeredInAnotherTab) {
+              openRoom(code, registeredInAnotherTab);
+              return;
+            }
+          }
+          throw error;
+        }
+        openRoom(code);
+      }, 'Войти не удалось. Проверьте код и убедитесь, что ведущий ещё не начал игру. Для повторного входа нужен тот же профиль браузера.');
+    });
+
+    function gridFromCard(card) {
+      const grid = [...card];
+      grid.splice(12, 0, null);
+      return grid;
     }
 
-    function renderBoard(player, drawn, active, ready) {
-      const order = player?.board || '';
-      if (order !== boardOrder) buildBoard(order);
-      for (const [id, { cell, tag }] of boardButtons) {
-        const marked = player?.marks?.[id] === true;
-        const available = typeof drawn[id] === 'number';
-        const previous = cell.getAttribute('aria-pressed');
-        cell.setAttribute('aria-pressed', String(marked));
-        cell.setAttribute('aria-disabled', String(!ready || !active || !available));
-        cell.dataset.available = available ? 'yes' : 'no';
-        tag.textContent = marked ? '✓ Отмечено' : available ? 'Вытянуто' : 'Ещё не вытянуто';
-        cell.setAttribute('aria-label', `${TEXT[id]}${available ? '' : ' Ещё не вытянуто.'}`);
-        if (previous !== null && previous !== String(marked) && !reducedMotion.matches) {
-          cell.getAnimations().forEach(animation => animation.cancel());
-          cell.animate([
-            { transform: 'perspective(38rem) rotateY(0deg)' },
-            { transform: 'perspective(38rem) rotateY(65deg)', offset: .48 },
-            { transform: 'perspective(38rem) rotateY(0deg)' }
-          ], { duration: 310, easing: 'ease-in-out' });
-        }
+    function completeLines(card, isMarked) {
+      const grid = gridFromCard(card);
+      return LINES.filter((line) => line.every((i) => grid[i] === null || isMarked(grid[i]))).length;
+    }
+
+    function getBingoState(play, me) {
+      const marks = me.marks || {};
+      const lines = completeLines(me.card, (id) => marks[id]?.on === true);
+      const goal = play.round === 2 ? 3 : 1;
+      if (play.round !== 2) return { lines, goal, extraOK: true, hint: '' };
+
+      // При первом изменении клетки в раунде 2 base сохраняет
+      // состояние этой клетки на момент начала раунда.
+      const startingLines = completeLines(me.card, (id) => {
+        const mark = marks[id];
+        return mark?.stage === 2 ? mark.base === true : mark?.on === true;
+      });
+
+      if (play.startDraw === IDS.length) {
+        const touched = Object.values(marks).some((mark) => mark.stage === 2);
+        return {
+          lines, goal, extraOK: touched,
+          hint: touched
+            ? 'Новое действие с карточкой засчитано.'
+            : 'На старте второго раунда колода уже закончилась. Отметьте или снимите отметку с любой выпавшей клетки после начала раунда. Для победы всё равно нужны три линии.'
+        };
       }
+
+      if (startingLines < goal) return { lines, goal, extraOK: true, hint: '' };
+
+      const newDraws = play.deck.slice(play.startDraw);
+      const freshMarked = [...newDraws].some((id) => marks[id]?.on === true && marks[id]?.stage === 2);
+      return {
+        lines, goal, extraOK: freshMarked,
+        hint: freshMarked
+          ? 'Новая ситуация второго раунда отмечена.'
+          : newDraws
+            ? 'Три линии были собраны ещё до старта раунда. Отметьте на карточке хотя бы одну ситуацию, вытянутую во втором раунде.'
+            : 'Три линии были собраны ещё до старта раунда. Дождитесь новой ситуации и отметьте её на карточке.'
+      };
+    }
+
+    function setText(id, value) {
+      const el = $(id);
+      if (el.textContent !== value) el.textContent = value;
     }
 
     function listItem(text) {
@@ -606,305 +795,250 @@
       return li;
     }
 
-    function render() {
-      const ready = !!user && connected && !pending;
-      $('entry').hidden = !!code;
-      $('game').hidden = !code;
-      $('joinButton').disabled = !ready;
-      $('createButton').disabled = !ready;
-      if (!code) return;
+    $('keyList').replaceChildren(...PROMPTS.map(listItem));
 
-      const phase = phaseOf(room);
-      const active = isActive(phase);
-      const host = !!room && room.host === user?.uid;
-      const players = room?.players || {};
-      const me = players[user?.uid];
-      const drawn = room?.draws?.items || {};
-      const count = room?.draws?.count ?? 0;
-      const round = phase === 'round2' || phase === 'finished' ? 2 : 1;
-      const target = round === 1 ? 1 : 3;
-      const lines = completeLines(me);
-      const extraActionDone = round === 1 || !!me?.proof;
-      const winners = room?.winners || {};
-
-      $('roomCode').textContent = code;
-      $('leaveButton').disabled = pending;
-      $('renameForm').hidden = !me || phase !== 'lobby';
-      $('renameButton').disabled = !ready;
-      $('phase').textContent = !room ? 'Данные комнаты пока недоступны.' : {
-        lobby: 'Сбор участников. После начала новые игроки не смогут войти.',
-        round1: 'Раунд 1 из 2 · Соберите одну полную линию.',
-        pause: 'Раунд 1 завершён. Ведущий может начать второй раунд.',
-        round2: 'Раунд 2 из 2 · Соберите три полные линии суммарно.',
-        finished: 'Игра завершена. Победители обоих раундов записаны.'
-      }[phase];
-
-      const ordered = Object.keys(players).sort();
-      const groups = new Map();
-      for (const uid of ordered) {
-        const key = players[uid].nick.trim().toLocaleLowerCase('ru');
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(uid);
+    function buildCard(card) {
+      cardLayout = card;
+      cells = new Map();
+      const fragment = document.createDocumentFragment();
+      for (const id of gridFromCard(card)) {
+        if (id === null) {
+          const center = document.createElement('div');
+          center.className = 'cell free';
+          center.setAttribute('aria-label', 'Свободный центр, уже засчитан');
+          const star = document.createElement('span');
+          star.className = 'cell-number';
+          star.textContent = '★';
+          star.setAttribute('aria-hidden', 'true');
+          const label = document.createElement('span');
+          label.className = 'cell-symbol';
+          label.textContent = 'центр';
+          center.append(star, label);
+          fragment.append(center);
+          continue;
+        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cell';
+        button.title = promptFor(id);
+        const number = document.createElement('span');
+        number.className = 'cell-number';
+        number.textContent = String(IDS.indexOf(id) + 1);
+        const symbol = document.createElement('span');
+        symbol.className = 'cell-symbol';
+        symbol.setAttribute('aria-hidden', 'true');
+        button.append(number, symbol);
+        button.addEventListener('click', () => toggleMark(id));
+        cells.set(id, { button, number: number.textContent, symbol, marked: null, animation: null });
+        fragment.append(button);
       }
-      const labels = new Map();
-      let hasDuplicates = false;
-      for (const group of groups.values()) {
-        hasDuplicates ||= group.length > 1;
-        group.forEach((uid, index) => {
-          labels.set(uid, players[uid].nick + (group.length > 1 ? ` (${index + 1})` : ''));
-        });
-      }
-      const name = uid => labels.get(uid) || 'Участник';
-
-      $('identity').textContent = me
-        ? `Ваш никнейм: ${name(user.uid)}${host ? ' · Вы ведущий и тоже можете играть.' : ''}`
-        : '';
-      $('playersList').replaceChildren(...ordered.map(uid => listItem(
-        name(uid) + (uid === room?.host ? ' — ведущий' : '') +
-        (uid === user?.uid ? ' — Вы' : '')
-      )));
-      $('nicknameNote').hidden = !hasDuplicates;
-      $('winner1').textContent = `Раунд 1: ${winners['1'] ? name(winners['1']) : '—'}`;
-      $('winner2').textContent = `Раунд 2: ${winners['2'] ? name(winners['2']) : '—'}`;
-      const bannerWinner = phase === 'pause' ? winners['1']
-        : phase === 'finished' ? winners['2'] : null;
-      showBanner(round, bannerWinner, bannerWinner ? name(bannerWinner) : '');
-
-      $('drawCount').textContent = `Вытянуто ${count} из ${IDS.length}.` +
-        (count === IDS.length ? ' Колода закончилась.' : '');
-      const last = room?.draws?.last;
-      $('currentDraw').textContent = last && TEXT[last] ? TEXT[last] : 'Карточек ещё не вытягивали.';
-      const history = Object.entries(drawn).sort((a, b) => a[1] - b[1]);
-      $('historyList').replaceChildren(...history.map(([id]) => listItem(TEXT[id])));
-      $('historyEmpty').hidden = history.length > 0;
-
-      $('startButton').hidden = !host || phase !== 'lobby';
-      $('drawButton').hidden = !host || !active || count >= IDS.length;
-      $('nextButton').hidden = !host || phase !== 'pause';
-      for (const id of ['startButton', 'drawButton', 'nextButton']) $(id).disabled = !ready;
-
-      let goal = `Полных линий: ${lines}. Цель раунда: ${target}.`;
-      if (phase === 'lobby') {
-        goal = 'Отмечать клетки можно после начала игры и только после их розыгрыша.';
-      } else if (phase === 'round2' && !extraActionDone) {
-        goal += room.round2Start === IDS.length
-          ? ' Колода уже была пуста на старте раунда: поставьте или снимите любую отметку. К моменту заявки нужны три линии.'
-          : ' Для заявки отметьте хотя бы одну ситуацию, вытянутую во втором раунде.';
-      } else if (phase === 'round2') {
-        goal += ' Действие для второго раунда засчитано.';
-      }
-      $('goal').textContent = goal;
-      $('claimButton').disabled = !ready || !active || !me || lines < target || !extraActionDone;
-      renderBoard(me, drawn, active, ready);
+      $('card').replaceChildren(fragment);
     }
 
-    function toggleMark(id) {
-      if (!room || !user || pending || !connected || !isActive(phaseOf(room))) return;
-      const me = room.players?.[user.uid];
-      const seq = room.draws?.items?.[id];
-      if (!me || typeof seq !== 'number') return;
-      const next = me.marks?.[id] !== true;
-      const patch = { [`marks/${id}`]: next };
-      const start = room.round2Start;
-      if (typeof start === 'number' && !me.proof &&
-          (start === IDS.length || (next && seq > start))) {
-        patch.proof = id;
+    function refreshCard(play, me, editable) {
+      if (cardLayout !== me.card) buildCard(me.card);
+      for (const [id, cell] of cells) {
+        const drawn = play.deck.includes(id);
+        const marked = me.marks?.[id]?.on === true;
+        const description = marked ? 'отмечено' : drawn ? 'выпало, не отмечено' : 'ещё не выпало';
+        cell.button.disabled = !editable || !drawn;
+        cell.button.classList.toggle('marked', marked);
+        cell.button.setAttribute('aria-pressed', String(marked));
+        cell.button.setAttribute('aria-label', `${cell.number}. ${promptFor(id)} ${description}.`);
+        cell.symbol.textContent = marked ? '✓' : drawn ? '○' : '·';
+        if (cell.marked !== null && cell.marked !== marked && !reducedMotion.matches && cell.button.animate) {
+          cell.animation?.cancel();
+          cell.animation = cell.button.animate([
+            { transform: 'rotateY(0deg) scale(1)' },
+            { transform: `rotateY(${marked ? 85 : -85}deg) scale(1.07)` },
+            { transform: `rotateY(${marked ? -60 : 60}deg) scale(1.04)` },
+            { transform: 'rotateY(0deg) scale(1)' }
+          ], { duration: 360, easing: 'ease-in-out' });
+        }
+        cell.marked = marked;
       }
-      void work(async () => {
-        await update(roomRef(code, `players/${user.uid}`), patch);
-      }, 'Отметку не удалось сохранить.');
     }
 
-    $('createButton').addEventListener('click', () => {
-      const nick = nickFrom($('nickInput'));
-      if (!nick) return;
-      void work(async () => {
-        for (let i = 0; i < 3; i++) {
-          const key = makeCode();
-          try {
-            await set(roomRef(key), {
-              host: user.uid,
-              started: false,
-              draws: { count: 0 },
-              players: { [user.uid]: makePlayer(nick) }
-            });
-          } catch (error) {
-            if (!isDenied(error)) throw error;
-            continue;
-          }
-          openRoom(key);
-          notice('Комната создана. Отправьте участникам ссылку или код, затем начните первый раунд.');
-          return;
-        }
-        notice('Создать комнату не удалось: Firebase запретил запись. Проверьте, что весь JSON Rules опубликован в указанной Realtime Database и включён анонимный вход.');
-      }, 'Не удалось создать комнату.');
-    });
-
-    $('entryForm').addEventListener('submit', event => {
-      event.preventDefault();
-      const key = normalizeCode($('codeInput').value);
-      if (!CODE_PATTERN.test(key)) {
-        notice('Введите 16-символьный код комнаты без пробелов или откройте ссылку ведущего.');
-        $('codeInput').focus();
-        return;
-      }
-      void work(async () => {
-        const existing = await readMemberRoom(key);
-        if (existing?.players?.[user.uid]) {
-          openRoom(key, existing);
-          notice('Вы вернулись в комнату. Ваша карточка и отметки сохранены.');
-          return;
-        }
-        const nick = nickFrom($('nickInput'));
-        if (!nick) return;
-        try {
-          await set(roomRef(key, `players/${user.uid}`), makePlayer(nick));
-        } catch (error) {
-          if (!isDenied(error)) throw error;
-          const after = await readMemberRoom(key);
-          if (after?.players?.[user.uid]) {
-            openRoom(key, after);
-            notice('У этого профиля уже есть место в комнате. Открыта прежняя карточка.');
-          } else {
-            notice('Вход не разрешён: код неверен, комната недоступна или игра уже началась. Для возвращения откройте комнату в том же профиле браузера, что и при первом входе.');
-          }
-          return;
-        }
-        openRoom(key);
-        notice('Вы в комнате. Дождитесь начала первого раунда.');
-      }, 'Не удалось войти в комнату.');
-    });
-
-    $('renameForm').addEventListener('submit', event => {
-      event.preventDefault();
-      if (phaseOf(room) !== 'lobby' || !room?.players?.[user?.uid]) return;
-      const nick = nickFrom($('renameInput'));
-      if (!nick) return;
-      void work(async () => {
-        await set(roomRef(code, `players/${user.uid}/nick`), nick);
-        $('renameInput').value = '';
-        notice('Никнейм сохранён.');
-      }, 'Не удалось сохранить никнейм.');
-    });
-
-    $('startButton').addEventListener('click', () => {
-      if (!room || room.host !== user?.uid || phaseOf(room) !== 'lobby') return;
-      void work(async () => {
-        await set(roomRef(code, 'started'), true);
-      }, 'Не удалось начать игру.');
-    });
-
-    $('drawButton').addEventListener('click', () => {
-      if (!room || room.host !== user?.uid || !isActive(phaseOf(room))) return;
-      const remaining = [...IDS].filter(id => !Object.hasOwn(room.draws?.items || {}, id));
-      if (!remaining.length) {
-        notice('Все 24 ситуации уже вытянуты.');
-        return;
-      }
-      const id = remaining[randomIndex(remaining.length)];
-      const count = room.draws.count + 1;
-      void work(async () => {
-        await update(roomRef(code, 'draws'), { count, last: id, [`items/${id}`]: count });
-      }, 'Не удалось вытянуть ситуацию.');
-    });
-
-    $('nextButton').addEventListener('click', () => {
-      if (!room || room.host !== user?.uid || phaseOf(room) !== 'pause') return;
-      const start = room.draws.count;
-      void work(async () => {
-        await set(roomRef(code, 'round2Start'), start);
-      }, 'Не удалось начать второй раунд.');
-    });
-
-    $('claimButton').addEventListener('click', () => {
-      const phase = phaseOf(room);
+    function renderRoom() {
+      if (!activeCode) return;
+      $('exit').disabled = roomBusy;
       const me = room?.players?.[user?.uid];
-      if (!me || !isActive(phase)) return;
-      const round = phase === 'round1' ? 1 : 2;
-      if (completeLines(me) < (round === 1 ? 1 : 3) || (round === 2 && !me.proof)) return;
-
-      void work(async () => {
-        try {
-          const result = await runTransaction(
-            roomRef(code, `winners/${round}`),
-            current => current === null ? user.uid : undefined,
-            { applyLocally: false }
-          );
-          if (!result.committed) notice('В этом раунде уже зафиксировано бинго.');
-        } catch (error) {
-          if (isDenied(error)) {
-            const saved = await get(roomRef(code, `winners/${round}`));
-            if (saved.exists()) {
-              notice('В этом раунде уже зафиксировано бинго.');
-              return;
-            }
-          }
-          throw error;
-        }
-      }, 'Не удалось заявить бинго.');
-    });
-
-    $('leaveButton').addEventListener('click', leaveRoom);
-
-    $('copyButton').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText($('inviteLink').value);
-        notice('Ссылка скопирована.');
-      } catch {
-        $('inviteLink').focus();
-        $('inviteLink').select();
-        notice('Автоматическое копирование недоступно. Скопируйте выделенную ссылку вручную.');
-      }
-    });
-
-    async function boot() {
-      try {
-        await auth.authStateReady();
-        user = auth.currentUser;
-        if (!user || !user.isAnonymous) {
-          user = (await signInAnonymously(auth)).user;
-        }
-      } catch (error) {
-        console.error(error);
-        $('connection').textContent = 'Не удалось выполнить анонимный вход.';
-        notice(describe(error, 'Проверьте настройки Firebase Authentication и обновите страницу.'));
+      if (!me || !room?.play) {
+        setText('roundTitle', 'Загрузка комнаты');
+        setText('roundInfo', 'Ожидаем данные игры.');
+        setText('currentPrompt', 'Нет данных.');
+        setText('roomInfo', '');
+        setText('lineCount', '');
+        setText('bingoHint', '');
+        $('hostControls').hidden = true;
+        $('winnerBanner').hidden = true;
+        $('bingo').disabled = true;
+        for (const { button } of cells.values()) button.disabled = true;
         return;
       }
 
-      $('connection').textContent = 'Вход выполнен. Ожидание соединения с базой…';
-      let wasOnline = false;
-      render();
-      onValue(ref(db, '.info/connected'), snapshot => {
-        connected = snapshot.val() === true;
-        if (connected) {
-          $('connection').textContent = wasOnline ? 'Связь с Firebase есть.' : 'Подключено к Firebase.';
-          wasOnline = true;
+      const { play, players } = room;
+      const wins = room.wins || {};
+      const host = room.host === user.uid;
+      const final = Boolean(wins[2]);
+      const paused = play.round === 1 && Boolean(wins[1]);
+      const active = play.round > 0 && !paused && !final;
+      const writable = connected && !roomBusy;
+      const bingoState = getBingoState(play, me);
+      setText('roomInfo', `${me.nick} · ${host ? 'ведущий и игрок' : 'игрок'} · участников: ${Object.keys(players).length}`);
+      setText('roundTitle', final ? 'Игра завершена' : play.round ? `Раунд ${play.round} из 2` : 'Сбор участников');
+
+      let status;
+      if (final) status = 'Победитель второго раунда определён.';
+      else if (paused) status = 'Первый раунд окончен. Карточки сохраняются; ждём, пока ведущий начнёт второй раунд.';
+      else if (play.round === 0) status = 'Передайте код участникам. После старта смогут возвращаться только уже зарегистрированные игроки.';
+      else if (play.round === 1) status = 'Цель: одна линия — ряд, столбец или одна из двух диагоналей.';
+      else status = 'Цель: три линии суммарно. Карточка и отметки первого раунда сохраняются, колода продолжается.';
+      if (active && play.deck.length === IDS.length) status += ' Все 24 ситуации вытянуты.';
+      setText('roundInfo', status);
+      setText('currentPrompt', play.last
+        ? `Ситуация ${play.deck.length} из ${IDS.length}: ${promptFor(play.last)}`
+        : 'Пока ничего не вытянуто.');
+
+      $('hostControls').hidden = !host || final;
+      $('startRound').hidden = play.round !== 0;
+      $('startRound').disabled = !writable || play.round !== 0;
+      $('draw').hidden = !active;
+      $('draw').disabled = !writable || !active || play.deck.length === IDS.length;
+      $('nextRound').hidden = !paused;
+      $('nextRound').disabled = !writable || !paused;
+
+      refreshCard(play, me, writable && active);
+      setText('lineCount', `Готовых линий: ${bingoState.lines}. Цель раунда: ${bingoState.goal}.`);
+      $('bingo').disabled = !writable || !active || bingoState.lines < bingoState.goal || !bingoState.extraOK;
+      setText('bingoHint', active
+        ? bingoState.hint || (bingoState.lines >= bingoState.goal ? 'Можно заявить Bingo.' : 'Отмечайте выпавшие ситуации, чтобы собрать линии.')
+        : paused ? 'До следующего раунда карточка временно закрыта.' : '');
+
+      if (displayedDeck !== play.deck) {
+        displayedDeck = play.deck;
+        $('history').replaceChildren(...[...play.deck].map((id) => listItem(promptFor(id))));
+        $('history').hidden = !play.deck;
+        $('historyEmpty').hidden = Boolean(play.deck);
+      }
+
+      const nameFor = (uid) => players[uid]?.nick || 'Игрок';
+      const winnerText = [1, 2].map((r) => `Раунд ${r}: ${wins[r] ? nameFor(wins[r]) : 'победитель пока не определён'}`);
+      const previousWinnerText = [...$('winners').children].map((li) => li.textContent);
+      if (winnerText.some((text, i) => text !== previousWinnerText[i])) {
+        $('winners').replaceChildren(...winnerText.map(listItem));
+      }
+
+      const bannerRound = final ? 2 : paused ? 1 : 0;
+      const bannerKey = bannerRound ? `${bannerRound}:${wins[bannerRound]}` : '';
+      const banner = $('winnerBanner');
+      banner.hidden = !bannerKey;
+      if (bannerKey !== shownWinner) {
+        shownWinner = bannerKey;
+        banner.classList.remove('appear');
+        if (bannerKey) {
+          banner.textContent = `Бинго! Победитель ${bannerRound === 1 ? 'первого' : 'второго'} раунда — ${nameFor(wins[bannerRound])}!`;
+          void banner.offsetWidth;
+          banner.classList.add('appear');
         } else {
-          $('connection').textContent = wasOnline
-            ? 'Связь потеряна. Ожидаем переподключения; начатое действие может ещё сохраняться.'
-            : 'Ожидание соединения с базой. Если это надолго, проверьте интернет.';
+          banner.textContent = '';
         }
-        render();
-        if (connected && resumeOnce && !code && !pending) {
-          resumeOnce = false;
-          void work(async () => {
-            const existing = await readMemberRoom(inviteCode);
-            if (existing?.players?.[user.uid]) {
-              openRoom(inviteCode, existing);
-              notice('Ваша карточка восстановлена.');
-            }
-          }, 'Не удалось проверить ссылку. Попробуйте войти по коду.');
+      }
+    }
+
+    async function gameAction(work) {
+      if (!activeCode || !room || !connected || roomBusy) return;
+      roomBusy = true;
+      showError('gameError', null);
+      renderRoom();
+      try {
+        await work();
+      } catch (error) {
+        showError('gameError', error);
+      } finally {
+        roomBusy = false;
+        renderRoom();
+      }
+    }
+
+    function hostAction(action) {
+      const currentRoom = room;
+      if (!currentRoom || currentRoom.host !== user.uid) return;
+      const { play, wins = {} } = currentRoom;
+      let next;
+      if (action === 'start' && play.round === 0) {
+        next = { ...play, round: 1 };
+      } else if (action === 'next' && play.round === 1 && wins[1]) {
+        next = { ...play, round: 2, startDraw: play.deck.length };
+      } else if (action === 'draw' && play.round > 0 && !wins[play.round] && play.deck.length < IDS.length) {
+        const remaining = [...IDS].filter((id) => !play.deck.includes(id));
+        const last = remaining[randomIndex(remaining.length)];
+        next = { ...play, last, deck: play.deck + last };
+      } else {
+        return;
+      }
+      void gameAction(async () => {
+        const result = await firebase.runTransaction(roomRef(activeCode, 'play'), (live) => {
+          if (!live || live.round !== play.round || live.deck !== play.deck || live.startDraw !== play.startDraw) {
+            return;
+          }
+          return next;
+        }, { applyLocally: false });
+        if (!result.committed) {
+          throw gameError('game/state-changed', 'Состояние комнаты изменилось. Проверьте экран и повторите действие, если оно ещё нужно.');
         }
-      }, error => {
-        console.error(error);
-        connected = false;
-        $('connection').textContent = 'Не удалось проверить связь с Firebase.';
-        notice(describe(error, 'Проверьте адрес Realtime Database и обновите страницу.'));
-        render();
       });
     }
 
-    void boot();
+    $('startRound').addEventListener('click', () => hostAction('start'));
+    $('draw').addEventListener('click', () => hostAction('draw'));
+    $('nextRound').addEventListener('click', () => hostAction('next'));
+
+    function toggleMark(id) {
+      if (!room || !user) return;
+      const { play, wins = {} } = room;
+      const me = room.players[user.uid];
+      if (!me || !play.round || wins[play.round] || !play.deck.includes(id)) return;
+      const stage = play.round;
+      const desired = me.marks?.[id]?.on !== true;
+      void gameAction(async () => {
+        await firebase.runTransaction(roomRef(activeCode, `players/${user.uid}/marks/${id}`), (live) => {
+          if ((live?.on === true) === desired) return;
+          const base = stage === 2
+            ? live?.stage === 2 ? live.base === true : live?.on === true
+            : false;
+          return { on: desired, stage, base };
+        }, { applyLocally: false });
+      });
+    }
+
+    $('bingo').addEventListener('click', () => {
+      if (!room || !user) return;
+      const { play, wins = {} } = room;
+      const me = room.players[user.uid];
+      if (!me || !play.round || wins[play.round]) return;
+      const state = getBingoState(play, me);
+      if (state.lines < state.goal || !state.extraOK) return;
+      const winRef = roomRef(activeCode, `wins/${play.round}`);
+      void gameAction(async () => {
+        let result;
+        try {
+          result = await firebase.runTransaction(winRef, (existing) => {
+            return existing === null ? user.uid : undefined;
+          }, { applyLocally: false });
+        } catch (error) {
+          if (isDenied(error)) {
+            // Сервер может отклонить запись, если другая заявка уже победила.
+            const recorded = await firebase.get(winRef).catch(() => null);
+            if (recorded?.exists()) return;
+          }
+          throw error;
+        }
+        if (!result.committed && !result.snapshot.exists()) {
+          throw gameError('game/claim-not-recorded', 'Заявка не записана. Проверьте состояние раунда.');
+        }
+      });
+    });
   </script>
 </body>
 </html>
