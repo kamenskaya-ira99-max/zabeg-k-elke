@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Забег к ёлке</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #17233c;
+      color: white;
+      font-family: system-ui, sans-serif;
+    }
+
+    .game {
+      width: min(800px, 100vw);
+      text-align: center;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border: 4px solid #f3d778;
+      background: #c9e9ef;
+      image-rendering: pixelated;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 12px;
+    }
+
+    button {
+      min-width: 90px;
+      padding: 10px 20px;
+      border: 2px solid #f3d778;
+      border-radius: 8px;
+      background: #344a70;
+      color: white;
+      font-size: 24px;
+      touch-action: manipulation;
+    }
+
+    p {
+      margin: 8px;
+      color: #d7e5ff;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="game">
+    <canvas id="game" width="800" height="600"></canvas>
+
+    <div class="controls">
+      <button id="left" aria-label="Влево">◀</button>
+      <button id="right" aria-label="Вправо">▶</button>
+    </div>
+
+    <p>Уворачивайтесь от учеников и собирайте праздничные бокалы!</p>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#game");
+    const ctx = canvas.getContext("2d");
+
+    const lanes = [280, 400, 520];
+    const playerY = 495;
+
+    let playerLane = 1;
+    let items = [];
+    let score = 0;
+    let speed = 230;
+    let elapsedTime = 0;
+    let spawnTimer = 0;
+    let roadOffset = 0;
+    let lastTime = 0;
+    let gameOver = false;
+
+    function resetGame() {
+      playerLane = 1;
+      items = [];
+      score = 0;
+      speed = 230;
+      elapsedTime = 0;
+      spawnTimer = 0;
+      roadOffset = 0;
+      gameOver = false;
+    }
+
+    function movePlayer(direction) {
+      if (gameOver) return;
+
+      playerLane = Math.max(
+        0,
+        Math.min(2, playerLane + direction)
+      );
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) {
+        event.preventDefault();
+      }
+
+      if (gameOver && (event.key === " " || event.key === "Enter")) {
+        resetGame();
+        return;
+      }
+
+      if (
+        event.key === "ArrowLeft" ||
+        event.key.toLowerCase() === "a"
+      ) {
+        movePlayer(-1);
+      }
+
+      if (
+        event.key === "ArrowRight" ||
+        event.key.toLowerCase() === "d"
+      ) {
+        movePlayer(1);
+      }
+    });
+
+    document.querySelector("#left").addEventListener("pointerdown", () => {
+      if (gameOver) {
+        resetGame();
+      } else {
+        movePlayer(-1);
+      }
+    });
+
+    document.querySelector("#right").addEventListener("pointerdown", () => {
+      if (gameOver) {
+        resetGame();
+      } else {
+        movePlayer(1);
+      }
+    });
+
+    function spawnItem() {
+      const type = Math.random() < 0.68 ? "student" : "drink";
+      const lane = Math.floor(Math.random() * 3);
+
+      items.push({
+        type: type,
+        lane: lane,
+        y: 125
+      });
+    }
+
+    function drawTree() {
+      // Звезда на верхушке
+      ctx.fillStyle = "#ffdf54";
+      ctx.fillRect(394, 8, 12, 12);
+      ctx.fillRect(389, 13, 22, 5);
+
+      // Ярусы ёлки
+      ctx.fillStyle = "#176b49";
+      ctx.fillRect(384, 23, 32, 14);
+      ctx.fillRect(369, 37, 62, 16);
+      ctx.fillRect(352, 53, 96, 18);
+      ctx.fillRect(334, 71, 132, 20);
+      ctx.fillRect(316, 91, 168, 23);
+
+      // Ствол
+      ctx.fillStyle = "#76502d";
+      ctx.fillRect(385, 114, 30, 20);
+
+      // Игрушки
+      ctx.fillStyle = "#ef6969";
+      ctx.fillRect(390, 44, 8, 8);
+      ctx.fillRect(420, 63, 8, 8);
+      ctx.fillRect(366, 82, 8, 8);
+      ctx.fillRect(439, 96, 8, 8);
+
+      ctx.fillStyle = "#f2ca4c";
+      ctx.fillRect(406, 55, 8, 8);
+      ctx.fillRect(388, 76, 8, 8);
+      ctx.fillRect(425, 88, 8, 8);
+    }
+
+    function drawBackground() {
+      // Небо и снег
+      ctx.fillStyle = "#c9e9ef";
+      ctx.fillRect(0, 0, 800, 600);
+
+      ctx.fillStyle = "#eef9f8";
+      ctx.fillRect(0, 90, 165, 510);
+      ctx.fillRect(635, 90, 165, 510);
+
+      // Дорожка
+      ctx.fillStyle = "#59647b";
+      ctx.fillRect(165, 90, 470, 510);
+
+      // Края дороги
+      ctx.fillStyle = "#e5bd67";
+      ctx.fillRect(165, 90, 8, 510);
+      ctx.fillRect(627, 90, 8, 510);
+
+      // Разметка дорожек
+      ctx.fillStyle = "#e1e1cf";
+
+      for (let y = -40 + roadOffset; y < 610; y += 90) {
+        ctx.fillRect(338, y, 5, 42);
+        ctx.fillRect(458, y, 5, 42);
+      }
+
+      // Снежинки
+      ctx.fillStyle = "#ffffff";
+
+      for (let i = 0; i < 22; i++) {
+        const x = (i * 83 + 23) % 800;
+        const y = (i * 47 + roadOffset * 0.35) % 590;
+
+        ctx.fillRect(x, y, 4, 4);
+      }
+
+      drawTree();
+    }
+
+    function drawTeacher(x, y) {
+      // Тень
+      ctx.fillStyle = "#30384b";
+      ctx.fillRect(x - 22, y + 27, 44, 8);
+
+      // Брюки и ботинки
+      ctx.fillStyle = "#263b63";
+      ctx.fillRect(x - 15, y + 12, 12, 22);
+      ctx.fillRect(x + 3, y + 12, 12, 22);
+
+      ctx.fillStyle = "#382d2c";
+      ctx.fillRect(x - 17, y + 30, 14, 6);
+      ctx.fillRect(x + 3, y + 30, 14, 6);
+
+      // Пиджак
+      ctx.fillStyle = "#344a70";
+      ctx.fillRect(x - 23, y - 18, 46, 34);
+
+      // Рубашка
+      ctx.fillStyle = "#f4f1e8";
+      ctx.fillRect(x - 8, y - 17, 16, 28);
+
+      // Галстук
+      ctx.fillStyle = "#b84242";
+      ctx.fillRect(x - 3, y - 13, 6, 16);
+      ctx.fillRect(x - 5, y + 3, 10, 8);
+
+      // Голова
+      ctx.fillStyle = "#efbd91";
+      ctx.fillRect(x - 14, y - 40, 28, 24);
+
+      // Волосы
+      ctx.fillStyle = "#4b372e";
+      ctx.fillRect(x - 15, y - 44, 30, 9);
+      ctx.fillRect(x - 15, y - 36, 5, 7);
+      ctx.fillRect(x + 10, y - 36, 5, 7);
+
+      // Очки
+      ctx.fillStyle = "#252b35";
+      ctx.fillRect(x - 11, y - 32, 9, 7);
+      ctx.fillRect(x + 2, y - 32, 9, 7);
+      ctx.fillRect(x - 2, y - 30, 4, 2);
+
+      // Журнал в руке
+      ctx.fillStyle = "#75543e";
+      ctx.fillRect(x + 22, y - 9, 17, 22);
+
+      ctx.fillStyle = "#f1dfae";
+      ctx.fillRect(x + 25, y - 6, 11, 16);
+
+      ctx.fillStyle = "#ba5750";
+      ctx.fillRect(x + 27, y - 3, 7, 2);
+      ctx.fillRect(x + 27, y + 1, 7, 2);
+    }
+
+    function drawStudent(x, y) {
+      // Тень
+      ctx.fillStyle = "#30384b";
+      ctx.fillRect(x - 17, y + 17, 34, 7);
+
+      // Голова
+      ctx.fillStyle = "#e5b17d";
+      ctx.fillRect(x - 12, y - 22, 24, 19);
+
+      // Туловище
+      ctx.fillStyle = "#3185a3";
+      ctx.fillRect(x - 19, y - 3, 38, 28);
+
+      // Ноги
+      ctx.fillStyle = "#24385b";
+      ctx.fillRect(x - 17, y + 22, 11, 15);
+      ctx.fillRect(x + 6, y + 22, 11, 15);
+
+      // Волосы
+      ctx.fillStyle = "#543b32";
+      ctx.fillRect(x - 14, y - 27, 28, 7);
+    }
+
+    function drawDrink(x, y) {
+      // Бокал с безалкогольным праздничным напитком
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x - 12, y - 17, 24, 4);
+      ctx.fillRect(x - 9, y - 13, 4, 19);
+      ctx.fillRect(x + 5, y - 13, 4, 19);
+      ctx.fillRect(x - 9, y + 2, 18, 4);
+      ctx.fillRect(x - 3, y + 6, 6, 12);
+      ctx.fillRect(x - 10, y + 17, 20, 4);
+
+      ctx.fillStyle = "#f3ca52";
+      ctx.fillRect(x - 5, y - 9, 10, 10);
+
+      ctx.fillStyle = "#fff4ad";
+      ctx.fillRect(x - 2, y - 7, 3, 3);
+    }
+
+    function drawHud() {
+      ctx.fillStyle = "#17233c";
+      ctx.fillRect(14, 14, 220, 42);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 22px system-ui";
+      ctx.fillText("Очки: " + score, 28, 43);
+    }
+
+    function drawOverlay() {
+      ctx.fillStyle = "rgba(15, 22, 38, 0.78)";
+      ctx.fillRect(110, 220, 580, 150);
+
+      ctx.textAlign = "center";
+
+      ctx.fillStyle = "#ffe28a";
+      ctx.font = "bold 38px system-ui";
+      ctx.fillText("Игра окончена!", 400, 275);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "22px system-ui";
+      ctx.fillText("Ваш счёт: " + score, 400, 315);
+      ctx.fillText("Нажмите Пробел, Enter или кнопку", 400, 350);
+
+      ctx.textAlign = "left";
+    }
+
+    function update(dt) {
+      if (gameOver) return;
+
+      elapsedTime += dt;
+
+      // Первые 12 секунд скорость не меняется.
+      // Затем каждые 12 секунд она увеличивается на 35,
+      // но не становится выше 580.
+      speed = Math.min(
+        230 + Math.floor(elapsedTime / 12) * 35,
+        580
+      );
+
+      roadOffset = (roadOffset + speed * dt) % 90;
+      spawnTimer += dt;
+
+      if (spawnTimer > 0.82) {
+        spawnItem();
+        spawnTimer = 0;
+      }
+
+      for (const item of items) {
+        item.y += speed * dt;
+
+        const sameLane = item.lane === playerLane;
+        const closeEnough = Math.abs(item.y - playerY) < 34;
+
+        if (sameLane && closeEnough) {
+          if (item.type === "drink") {
+            item.collected = true;
+            score += 10;
+          } else {
+            gameOver = true;
+          }
+        }
+      }
+
+      items = items.filter(item => item.y < 650 && !item.collected);
+    }
+
+    function draw() {
+      drawBackground();
+
+      for (const item of items) {
+        const x = lanes[item.lane];
+
+        if (item.type === "student") {
+          drawStudent(x, item.y);
+        } else {
+          drawDrink(x, item.y);
+        }
+      }
+
+      drawTeacher(lanes[playerLane], playerY);
+      drawHud();
+
+      if (gameOver) {
+        drawOverlay();
+      }
+    }
+
+    function frame(time) {
+      const dt = Math.min((time - lastTime) / 1000 || 0, 0.05);
+      lastTime = time;
+
+      update(dt);
+      draw();
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
