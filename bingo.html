@@ -1,0 +1,645 @@
+!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a35">
+  <title>Учительское бинго</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101a35;
+      --panel: #19284a;
+      --tile: #25385b;
+      --gold: #ffda80;
+      --ink: #fff6e2;
+      --muted: #c8d4ee;
+      --border: #7790bc;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: repeating-linear-gradient(
+        0deg, var(--bg) 0 23px, #131f3c 23px 24px
+      );
+      color: var(--ink);
+      font: 1rem/1.5 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+
+    main { width: min(100% - 1rem, 65rem); margin: 1rem auto 3rem; }
+    header, .panel {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      box-shadow: 4px 4px 0 #080e1e;
+      padding: clamp(.65rem, 2.5vw, 1.25rem);
+      margin-bottom: 1rem;
+    }
+
+    header { border-color: var(--gold); }
+    h1, h2, p { margin: 0 0 .65rem; }
+    h1, .code { font-family: ui-monospace, Consolas, monospace; color: var(--gold); }
+    h1 { font-size: clamp(1.4rem, 5vw, 2.65rem); line-height: 1.15; }
+    h2 { font-size: 1.2rem; }
+    .muted { color: var(--muted); }
+    .message { min-height: 1.5em; margin: .65rem 0 0; }
+    .message:empty { min-height: 0; margin: 0; }
+    .winner { color: var(--gold); font-weight: 800; }
+
+    label { display: block; font-weight: 700; margin-top: .75rem; }
+    input, button { font: inherit; }
+    input {
+      display: block;
+      width: min(100%, 23rem);
+      margin: .25rem 0 .5rem;
+      padding: .55rem;
+      background: var(--bg);
+      color: var(--ink);
+      border: 2px solid var(--border);
+    }
+
+    button {
+      min-height: 44px;
+      padding: .45rem .75rem;
+      border: 2px solid var(--gold);
+      border-radius: 0;
+      background: var(--gold);
+      color: var(--bg);
+      font-weight: 750;
+      cursor: pointer;
+    }
+    button.alt { background: var(--bg); color: var(--ink); border-color: var(--border); }
+    button:disabled, button[aria-disabled="true"] { cursor: default; }
+    button:disabled:not(.cell) { opacity: .65; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; z-index: 1; }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+    .code { font-size: clamp(1rem, 4vw, 1.4rem); user-select: all; }
+    #players { margin: .3rem 0 .75rem; padding-left: 1.4rem; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(3px, 1vw, 7px);
+    }
+    .cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: .15rem;
+      min-width: 0;
+      min-height: clamp(105px, 14vw, 145px);
+      padding: clamp(3px, 1vw, 10px);
+      border-color: var(--border);
+      background: var(--tile);
+      color: var(--ink);
+      font-size: clamp(.72rem, 2.5vw, .98rem);
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: left;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+    .cell[aria-pressed="true"] { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+    .mark { font-family: ui-monospace, monospace; font-weight: 900; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Учительское бинго</h1>
+      <p>Отмечайте знакомые ситуации. Для бинго соберите целую строку, столбец или диагональ. Центр уже отмечен.</p>
+      <p id="connection" class="muted message" role="status">Подключаемся к игре…</p>
+      <noscript>Для игры нужно включить JavaScript.</noscript>
+    </header>
+
+    <section id="lobby" class="panel" aria-labelledby="lobby-title">
+      <h2 id="lobby-title">Создать комнату или войти</h2>
+      <form id="join-form">
+        <label for="nick">Игровой никнейм</label>
+        <input id="nick" maxlength="24" placeholder="Например, Мелок"
+               autocomplete="off" aria-describedby="privacy">
+        <p id="privacy" class="muted">Придумайте никнейм. Не указывайте фамилию, почту или телефон.</p>
+        <button id="create" type="button" disabled>Создать комнату</button>
+        <label for="room-input">Код комнаты</label>
+        <input id="room-input" maxlength="24" placeholder="Код от ведущего"
+               autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button id="join" type="submit" class="alt" disabled>Войти по коду</button>
+      </form>
+      <p id="lobby-message" class="message" role="status"></p>
+    </section>
+
+    <section id="game" hidden aria-labelledby="room-title">
+      <div class="panel">
+        <h2 id="room-title">Комната</h2>
+        <div class="row">
+          <strong id="room-code" class="code"></strong>
+          <button id="copy" type="button" class="alt">Копировать код</button>
+          <button id="leave" type="button" class="alt">Выйти на главный экран</button>
+        </div>
+        <p id="copy-message" class="message muted" role="status"></p>
+        <p class="muted message">Передавайте код только участникам игры.</p>
+        <p id="phase" class="message" role="status"></p>
+        <p id="game-message" class="message" role="status"></p>
+        <ul id="players" aria-label="Игроки"></ul>
+        <div class="row">
+          <button id="start" type="button" hidden>Начать игру</button>
+          <button id="retry" type="button" hidden>Повторить заявку на бинго</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Ваша карточка</h2>
+        <div id="board" class="board"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_t8mpwoX59OGjEkyEmJNOrMeHe2EiHSw",
+      authDomain: "uchitelskoe-bingo.firebaseapp.com",
+      databaseURL: "https://uchitelskoe-bingo-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "uchitelskoe-bingo",
+      storageBucket: "uchitelskoe-bingo.firebasestorage.app",
+      messagingSenderId: "591541289750",
+      appId: "1:591541289750:web:d5dee0512aaae5babc4637"
+    };
+
+    const texts = [
+      "Пили чай из кружки с надписью про учителей.",
+      "Проверяли тетради в выходной — «совсем чуть-чуть».",
+      "Сказали: «Сейчас быстренько объясню» — и начали новую тему.",
+      "Искали маркер, который всё это время был в руке.",
+      "Сказали: «Последний пример» — и написали ещё два.",
+      "Спросили: «Все готовы?» — пока класс ещё ищет нужную страницу.",
+      "Сказали: «Я подожду» — и выдержали театральную паузу.",
+      "Стёрли с доски, но оставил(а) самое важное.",
+      "Сказали: «Это лёгкое задание» — и открыли целую страницу упражнений.",
+      "Объявили «маленькую самостоятельную» с очень серьёзным лицом.",
+      "Сказали: «Не буду вас задерживать» — и вспомнили ещё одну важную вещь.",
+      "Попросили открыть страницу 42, а кто-то открыл 24.",
+      "Произнёсли: «Запишите, это пригодится» с интонацией пророчества.",
+      "Проверили журнал и задумчиво сказали: «Так-так-так…»",
+      "Спросили: «Кто не понял?» — и класс дружно начал изучать парты.",
+      "Начали диктовать домашнее задание со скоростью аудиокниги.",
+      "Сказали: «Звонок для вас, а не для меня» — и продолжили урок.",
+      "Попытались включить проектор, а тот решил устроить выходной.",
+      "Сказали: «Сейчас будет интересный факт» — и класс оживился.",
+      "Похвалили тетрадь так, будто она получила награду.",
+      "Взяли стопку тетрадей со словами: «Тут совсем немного» и проверяли дольше всего.",
+      "Начинали с фразы «Я только напомню…» — и напомнили обо всём.",
+      "Находили в сумке всё, кроме того, что искали.",
+      "Посмотрели на часы с выражением: «Как уже звонок?»"
+    ];
+
+    const $ = id => document.getElementById(id);
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const codePattern = /^[A-HJ-NP-Z2-9]{16}$/;
+    const tiles = "ABCDEFGHIJKLMNOPQRSTUVWX";
+    const emptyMarks = "0".repeat(12) + "1" + "0".repeat(12);
+    const markPattern = /^[01]{12}1[01]{12}$/;
+    const lines = [];
+    for (let i = 0; i < 5; i++) {
+      lines.push(Array.from({ length: 5 }, (_, j) => i * 5 + j));
+      lines.push(Array.from({ length: 5 }, (_, j) => j * 5 + i));
+    }
+    lines.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+
+    const storageKey = "teacher-bingo:" + location.pathname.replace(/\/index\.html$/, "/");
+    let db, ref, get, set, onValue, runTransaction, uid;
+    let connected = false;
+    let lobbyBusy = false;
+    let active = null;
+
+    function say(id, text) {
+      const el = $(id);
+      if (el.textContent !== text) el.textContent = text;
+    }
+
+    function errorCode(error) {
+      return String(error?.code || "").toLowerCase().replaceAll("_", "-");
+    }
+
+    function explain(error) {
+      const code = errorCode(error);
+      if (code === "permission-denied" || code === "database/permission-denied") {
+        return "Нет доступа к записи. Возможно, игра уже закончилась или правила базы ещё не опубликованы.";
+      }
+      if (code === "auth/operation-not-allowed") {
+        return "В Firebase не включён анонимный вход.";
+      }
+      if (code === "auth/unauthorized-domain") {
+        return "Домен страницы не добавлен в разрешённые домены Firebase Authentication.";
+      }
+      if (code === "auth/too-many-requests") {
+        return "Слишком много попыток входа. Подождите немного и обновите страницу.";
+      }
+      if (!connected || /network|disconnect|unavailable/.test(code)) {
+        return "Нет связи с Firebase. Проверьте интернет и дождитесь подключения.";
+      }
+      return "Действие не удалось. Попробуйте ещё раз.";
+    }
+
+    function remember(code) {
+      try { localStorage.setItem(storageKey, JSON.stringify({ code, uid })); }
+      catch { /* Игра работает и без запоминания комнаты. */ }
+    }
+
+    function remembered() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        return saved?.uid === uid && codePattern.test(saved.code) ? saved.code : null;
+      } catch { return null; }
+    }
+
+    function forget(code) {
+      try { if (remembered() === code) localStorage.removeItem(storageKey); }
+      catch { /* Хранилище может быть недоступно. */ }
+    }
+
+    const roomPath = code => `rooms/${code}`;
+    const roomRef = code => ref(db, roomPath(code));
+
+    function randomCode() {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      return Array.from(bytes, byte => alphabet[byte & 31]).join("");
+    }
+
+    function shuffledBoard() {
+      const board = [...tiles];
+      const byte = new Uint8Array(1);
+      for (let i = board.length - 1; i > 0; i--) {
+        const size = i + 1;
+        const limit = 256 - (256 % size);
+        do { crypto.getRandomValues(byte); } while (byte[0] >= limit);
+        const j = byte[0] % size;
+        [board[i], board[j]] = [board[j], board[i]];
+      }
+      return board.join("");
+    }
+
+    function profile() {
+      const nick = $("nick").value.trim().replace(/\s+/g, " ");
+      if (!nick || nick.length > 24) {
+        say("lobby-message", "Укажите игровой никнейм длиной от 1 до 24 символов.");
+        $("nick").focus();
+        return null;
+      }
+      return { nick, board: shuffledBoard(), marks: emptyMarks };
+    }
+
+    function renderLobby() {
+      $("create").disabled = $("join").disabled = !uid || !connected || lobbyBusy;
+    }
+
+    async function lobbyAction(work) {
+      if (!uid || !connected || lobbyBusy || active) return;
+      lobbyBusy = true;
+      renderLobby();
+      say("lobby-message", "");
+      try { await work(); }
+      catch (error) { say("lobby-message", explain(error)); }
+      finally {
+        lobbyBusy = false;
+        renderLobby();
+      }
+    }
+
+    $("create").addEventListener("click", () => lobbyAction(async () => {
+      const me = profile();
+      if (!me) return;
+      say("lobby-message", "Создаём комнату…");
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const code = randomCode();
+        try {
+          // Правила разрешают эту запись только в ещё не существующую комнату.
+          await set(roomRef(code), {
+            hostUid: uid, status: "waiting", players: { [uid]: me }
+          });
+        } catch (error) {
+          if (!errorCode(error).endsWith("permission-denied")) throw error;
+          const existing = (await get(roomRef(code))).val();
+          if (!existing) throw error;
+          // Если тот же запрос успел сохраниться до обрыва соединения.
+          if (existing.hostUid === uid && existing.players?.[uid]?.board === me.board) {
+            openRoom(code);
+            return;
+          }
+          continue;
+        }
+        openRoom(code);
+        return;
+      }
+      say("lobby-message", "Не удалось подобрать свободный код. Повторите создание комнаты.");
+    }));
+
+    $("join-form").addEventListener("submit", event => {
+      event.preventDefault();
+      void lobbyAction(async () => {
+        const code = $("room-input").value.toUpperCase().replace(/[\s-]/g, "");
+        if (!codePattern.test(code)) {
+          say("lobby-message", "Проверьте код: в нём должно быть 16 символов.");
+          $("room-input").focus();
+          return;
+        }
+        say("lobby-message", "Ищем комнату…");
+        const room = (await get(roomRef(code))).val();
+        if (!room) {
+          say("lobby-message", "Комната не найдена. Проверьте код.");
+          return;
+        }
+        if (room.players?.[uid]) {
+          openRoom(code);
+          return;
+        }
+        if (room.winner) {
+          say("lobby-message", "Игра уже закончилась. Для нового раунда нужна новая комната.");
+          return;
+        }
+        const me = profile();
+        if (!me) return;
+        const playerRef = ref(db, `${roomPath(code)}/players/${uid}`);
+        try { await set(playerRef, me); }
+        catch (error) {
+          if (!errorCode(error).endsWith("permission-denied")) throw error;
+          const latest = (await get(roomRef(code))).val();
+          if (!latest?.players?.[uid]) {
+            if (latest?.winner) {
+              say("lobby-message", "Игра закончилась, пока выполнялся вход.");
+              return;
+            }
+            throw error;
+          }
+          // Другая вкладка с той же анонимной учётной записью уже вошла.
+        }
+        openRoom(code);
+      });
+    });
+
+    function openRoom(code) {
+      if (active) return;
+      const s = {
+        code, room: null, unsubscribe: null, busy: "", message: "",
+        claimFailed: false, confirmedWinner: null, boardOrder: "", cells: [],
+        rosterKey: null
+      };
+      active = s;
+      $("lobby").hidden = true;
+      $("game").hidden = false;
+      $("room-input").value = code;
+      $("board").replaceChildren();
+      $("players").replaceChildren();
+      say("room-code", code);
+      say("copy-message", "");
+      say("lobby-message", "");
+      renderRoom(s);
+      s.unsubscribe = onValue(roomRef(code), snapshot => {
+        if (active !== s) return;
+        const value = snapshot.val();
+        if (!value?.players?.[uid]) {
+          closeRoom("Не удалось восстановить участие. Войдите заново по коду комнаты.");
+          return;
+        }
+        s.room = value;
+        remember(code);
+        if (!hasLine(s)) s.claimFailed = false;
+        renderRoom(s);
+        maybeClaim(s);
+      }, error => {
+        if (active === s) closeRoom(explain(error));
+      });
+    }
+
+    function closeRoom(message = "") {
+      const s = active;
+      if (!s) return;
+      active = null;
+      s.unsubscribe?.();
+      forget(s.code);
+      $("game").hidden = true;
+      $("lobby").hidden = false;
+      say("lobby-message", message);
+      renderLobby();
+    }
+
+    function getWinner(s) { return s.room?.winner || s.confirmedWinner; }
+    function myMarks(s) { return s.room?.players?.[uid]?.marks || emptyMarks; }
+    function hasLine(s) {
+      const marks = myMarks(s);
+      return lines.some(line => line.every(i => marks[i] === "1"));
+    }
+    function canMark(s) {
+      return active === s && connected && !s.busy &&
+        s.room?.status === "playing" && !getWinner(s);
+    }
+
+    function buildBoard(s, order) {
+      const fragment = document.createDocumentFragment();
+      s.cells = Array.from({ length: 25 }, (_, i) => {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+
+        const marker = document.createElement("span");
+        marker.className = "mark";
+        marker.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = i === 12
+          ? "Свободная клетка"
+          : texts[tiles.indexOf(order[i < 12 ? i : i - 1])];
+
+        cell.append(marker, label);
+        if (i === 12) cell.disabled = true;
+        else cell.addEventListener("click", () => markCell(s, i));
+        fragment.append(cell);
+        return { cell, marker };
+      });
+      $("board").replaceChildren(fragment);
+      s.boardOrder = order;
+    }
+
+    function renderRoom(s) {
+      const room = s.room;
+      const me = room?.players?.[uid];
+      const winner = getWinner(s);
+      const host = room?.hostUid === uid;
+      const waiting = room?.status === "waiting";
+      let phase = "Загружаем комнату…";
+      if (winner) phase = `Бинго! Победитель: ${room?.players?.[winner]?.nick || "участник комнаты"}.`;
+      else if (waiting) phase = host ? "Комната открыта. Можно начинать игру." : "Ожидаем, пока ведущий начнёт игру.";
+      else if (room?.status === "playing") phase = "Игра идёт. Нажимайте на клетки, чтобы отметить или снять отметку.";
+      $("phase").classList.toggle("winner", Boolean(winner));
+      say("phase", phase);
+      say("game-message", winner ? "" : s.busy || s.message);
+      $("start").hidden = !(host && waiting && !winner);
+      $("start").disabled = !connected || Boolean(s.busy);
+      $("retry").hidden = !(s.claimFailed && !winner && hasLine(s));
+      $("retry").disabled = !connected || Boolean(s.busy);
+
+      if (!room || !me) return;
+      const roster = Object.entries(room.players).map(([id, player]) => [
+        player.nick, id === uid, id === room.hostUid, id === winner
+      ]);
+      const key = JSON.stringify(roster);
+      if (s.rosterKey !== key) {
+        $("players").replaceChildren(...roster.map(([nick, you, leader, won]) => {
+          const li = document.createElement("li");
+          const name = document.createElement("bdi");
+          name.textContent = nick;
+          li.append(name, `${you ? " · это Вы" : ""}${leader ? " · ведущий" : ""}${won ? " · бинго" : ""}`);
+          return li;
+        }));
+        s.rosterKey = key;
+      }
+
+      if (s.boardOrder !== me.board) buildBoard(s, me.board);
+      const marks = myMarks(s);
+      const enabled = canMark(s);
+      s.cells.forEach(({ cell, marker }, i) => {
+        const marked = marks[i] === "1";
+        cell.setAttribute("aria-pressed", String(marked));
+        cell.setAttribute("aria-disabled", String(i === 12 || !enabled));
+        marker.textContent = marked ? "✓" : "□";
+      });
+    }
+
+    async function gameAction(s, label, work, onError) {
+      if (active !== s || !connected || s.busy) return;
+      s.busy = label;
+      s.message = "";
+      renderRoom(s);
+      try { await work(); }
+      catch (error) {
+        if (active === s && !getWinner(s)) {
+          s.message = explain(error);
+          onError?.();
+        }
+      } finally {
+        if (active === s) {
+          s.busy = "";
+          renderRoom(s);
+          maybeClaim(s);
+        }
+      }
+    }
+
+    function markCell(s, i) {
+      if (!canMark(s) || i === 12) return;
+      const seen = myMarks(s);
+      const bit = seen[i] === "1" ? "0" : "1";
+      void gameAction(s, "Сохраняем отметку…", async () => {
+        await runTransaction(
+          ref(db, `${roomPath(s.code)}/players/${uid}/marks`),
+          current => {
+            const base = current === null ? seen : current;
+            if (typeof base !== "string" || !markPattern.test(base)) return;
+            return base.slice(0, i) + bit + base.slice(i + 1);
+          },
+          { applyLocally: false }
+        );
+      });
+    }
+
+    function maybeClaim(s) {
+      if (!canMark(s) || s.claimFailed || !hasLine(s)) return;
+      void gameAction(s, "Заявляем бинго…", async () => {
+        const result = await runTransaction(
+          ref(db, `${roomPath(s.code)}/winner`),
+          current => current === null ? uid : undefined,
+          { applyLocally: false }
+        );
+        const confirmed = result.snapshot.val();
+        if (typeof confirmed !== "string") throw new Error("No winner returned");
+        s.confirmedWinner = confirmed;
+      }, () => {
+        s.claimFailed = true;
+        s.message = "Заявку на бинго не удалось подтвердить. Проверьте связь и нажмите «Повторить заявку на бинго».";
+      });
+    }
+
+    $("start").addEventListener("click", () => {
+      const s = active;
+      if (!s || s.room?.hostUid !== uid || s.room.status !== "waiting") return;
+      void gameAction(s, "Начинаем игру…", async () => {
+        await runTransaction(
+          ref(db, `${roomPath(s.code)}/status`),
+          current => current === null || current === "waiting" ? "playing" : undefined,
+          { applyLocally: false }
+        );
+      });
+    });
+
+    $("retry").addEventListener("click", () => {
+      if (!active) return;
+      active.claimFailed = false;
+      maybeClaim(active);
+    });
+
+    $("leave").addEventListener("click", () => {
+      closeRoom("Карточка сохранена в комнате. Чтобы вернуться, войдите по тому же коду.");
+    });
+
+    $("copy").addEventListener("click", async () => {
+      const s = active;
+      if (!s) return;
+      try {
+        await navigator.clipboard.writeText(s.code);
+        if (active === s) say("copy-message", "Код скопирован.");
+      } catch {
+        if (active === s) say("copy-message", "Не удалось скопировать автоматически. Выделите и скопируйте код вручную.");
+      }
+    });
+
+    async function boot() {
+      const sdk = "https://www.gstatic.com/firebasejs/12.0.0";
+      let appSdk, authSdk, dbSdk;
+      try {
+        [appSdk, authSdk, dbSdk] = await Promise.all([
+          import(`${sdk}/firebase-app.js`),
+          import(`${sdk}/firebase-auth.js`),
+          import(`${sdk}/firebase-database.js`)
+        ]);
+      } catch {
+        say("connection", "Не удалось загрузить Firebase. Проверьте интернет и обновите страницу.");
+        return;
+      }
+
+      try {
+        const app = appSdk.initializeApp(firebaseConfig);
+        const auth = authSdk.getAuth(app);
+        await auth.authStateReady();
+        const user = auth.currentUser || (await authSdk.signInAnonymously(auth)).user;
+        if (!user.isAnonymous) {
+          say("connection", "Для игры нужна анонимная сессия. Откройте страницу в другом профиле браузера.");
+          return;
+        }
+
+        uid = user.uid;
+        db = dbSdk.getDatabase(app);
+        ({ ref, get, set, onValue, runTransaction } = dbSdk);
+
+        onValue(ref(db, ".info/connected"), snapshot => {
+          connected = snapshot.val() === true;
+          say("connection", connected
+            ? "Связь с игрой установлена."
+            : "Нет связи с игрой. Ждём подключения…");
+          renderLobby();
+          if (active) {
+            renderRoom(active);
+            maybeClaim(active);
+          }
+        });
+
+        const saved = remembered();
+        if (saved) openRoom(saved);
+      } catch (error) {
+        say("connection", `Не удалось подключиться к игре. ${explain(error)}`);
+      }
+    }
+
+    void boot();
+  </script>
+</body>
+</html>
